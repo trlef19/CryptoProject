@@ -26,7 +26,7 @@ vulnerability_patterns = {
     "DES": (re.compile(r'\bDES\b'), "High"),
     "MD5": (re.compile(r'\bMD5\b'), "High"),
     "SHA-1": (re.compile(r'\bSHA-1\b'), "High"),
-    "RSA-512": (re.compile(r'\bKeyPairGenerator\b.*?\.initialize\s*\(\s*512\s*\)', re.DOTALL), "High"),
+    "RSA-512": (re.compile(r'KeyPairGenerator\s+.*?\.initialize\s*\(\s*512\s*\)', re.DOTALL), "High"),
     "AES-ECB": (re.compile(r'AES.*?ECB'), "Medium"),
 }
 
