@@ -21,15 +21,46 @@ def setup_database():
     conn.close()
 
 
+import re
+
 vulnerability_patterns = {
-    "DES": (re.compile(r'\bDES\b'), "High"),
+    # Symmetric Encryption
+    "DES (56-bit)": (re.compile(r'\bDES\b(?!ede)'), "High"),  # Matches DES but not DESede
+    "3DES (168-bit)": (re.compile(r'\b(DESede|3DES)\b'), "High"),  # Java/C/Python 3DES
+    "Blowfish (64-bit block)": (re.compile(r'\bBlowfish\b'), "Medium"),  # General Blowfish usage
+    "AES-ECB": (re.compile(r'AES.*?ECB'), "Medium"),  # AES in ECB mode
+    "AES-CBC (unauthenticated)": (re.compile(r'AES.*?CBC\b(?!.*GCM)'), "Low"),  # Optional: Flag unauthenticated CBC
+
+    # RSA Key Sizes
+    "RSA-512": (
+        re.compile(r'(int\s+keySize\s*=\s*512\s*;|KeyPairGenerator\s+.*?\.initialize\s*\(\s*512\s*\))', re.DOTALL),
+        "Low"
+    ),
+    "RSA-1024": (
+        re.compile(r'(int\s+keySize\s*=\s*1024\s*;|KeyPairGenerator\s+.*?\.initialize\s*\(\s*1024\s*\))', re.DOTALL),
+        "Low"
+    ),
+    "RSA-2048": (
+        re.compile(r'(int\s+keySize\s*=\s*2048\s*;|KeyPairGenerator\s+.*?\.initialize\s*\(\s*2048\s*\))', re.DOTALL),
+        "Safe"
+    ),
+    "RSA-3072": (
+        re.compile(r'(int\s+keySize\s*=\s*3072\s*;|KeyPairGenerator\s+.*?\.initialize\s*\(\s*3072\s*\))', re.DOTALL),
+        "Safe"
+    ),
+    "RSA-4096": (
+        re.compile(r'(int\s+keySize\s*=\s*4096\s*;|KeyPairGenerator\s+.*?\.initialize\s*\(\s*4096\s*\))', re.DOTALL),
+        "Safe"
+    ),
+
+    # Hash Functions
     "MD5": (re.compile(r'\bMD5\b'), "High"),
     "SHA-1": (re.compile(r'\bSHA-1\b'), "High"),
-    "RSA-512": (re.compile(r'KeyPairGenerator\s+.*?\.initialize\s*\(\s*512\s*\)', re.DOTALL), "High"),
-    "AES-ECB": (re.compile(r'AES.*?ECB'), "Medium"),
-    "Blowfish-ECB": (re.compile(r'\bBF_ecb_encrypt\b'), "Low"),  # C code pattern for Blowfish ECB
-    "RC4": (re.compile(r'\bRC4\b'), "Low"),  # Java RC4 pattern
-    "Python Blowfish-ECB": (re.compile(r'Blowfish\.MODE_ECB'), "Low"),  # Python Blowfish ECB pattern
+
+    # Insecure Modes (ECB)
+    "Blowfish-ECB (C)": (re.compile(r'\bBF_ecb_encrypt\b'), "High"),  # C OpenSSL ECB
+    "Blowfish-ECB (Python)": (re.compile(r'Blowfish\.MODE_ECB'), "High"),  # Python ECB
+    "Blowfish-ECB (Java)": (re.compile(r'Blowfish/ECB'), "High"),  # Java ECB
 }
 
 
@@ -105,6 +136,7 @@ def show_gui():
                     WHEN severity = 'High' THEN 1
                     WHEN severity = 'Medium' THEN 2
                     WHEN severity = 'Low' THEN 3
+                    WHEN severity = 'Safe' THEN 4
                 END
         """)
         for row in cursor.fetchall():

@@ -4,7 +4,7 @@ import javax.crypto.Cipher;
 public class RSAExample {
     public static void main(String[] args) throws Exception {
         String plaintext = "Hello, RSA!";
-        int keySize = 5012;
+        int keySize = 512;
 
         // Generate key pair
         KeyPairGenerator keyGen = KeyPairGenerator.getInstance("RSA");
