@@ -21,13 +21,15 @@ def setup_database():
     conn.close()
 
 
-# Vulnerability patterns and severities
 vulnerability_patterns = {
     "DES": (re.compile(r'\bDES\b'), "High"),
     "MD5": (re.compile(r'\bMD5\b'), "High"),
     "SHA-1": (re.compile(r'\bSHA-1\b'), "High"),
     "RSA-512": (re.compile(r'KeyPairGenerator\s+.*?\.initialize\s*\(\s*512\s*\)', re.DOTALL), "High"),
     "AES-ECB": (re.compile(r'AES.*?ECB'), "Medium"),
+    "Blowfish-ECB": (re.compile(r'\bBF_ecb_encrypt\b'), "Low"),  # C code pattern for Blowfish ECB
+    "RC4": (re.compile(r'\bRC4\b'), "Low"),  # Java RC4 pattern
+    "Python Blowfish-ECB": (re.compile(r'Blowfish\.MODE_ECB'), "Low"),  # Python Blowfish ECB pattern
 }
 
 
@@ -94,7 +96,17 @@ def show_gui():
 
     def populate_listbox():
         listbox.delete(0, END)
-        cursor.execute("SELECT file_name, language, vulnerability, severity FROM Findings")
+        # SQL query to select and sort by severity
+        cursor.execute("""
+            SELECT file_name, language, vulnerability, severity 
+            FROM Findings 
+            ORDER BY 
+                CASE 
+                    WHEN severity = 'High' THEN 1
+                    WHEN severity = 'Medium' THEN 2
+                    WHEN severity = 'Low' THEN 3
+                END
+        """)
         for row in cursor.fetchall():
             print(f"Row: {row}")  # Debug log
             listbox.insert(END, f"File: {row[0]}, Language: {row[1]}, Vulnerability: {row[2]}, Severity: {row[3]}")
