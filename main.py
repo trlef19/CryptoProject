@@ -2,6 +2,7 @@ import os
 import re
 import sqlite3
 from tkinter import Tk, Button, Label, Listbox, Scrollbar, END
+from tksheet import Sheet
 
 
 # Database setup
@@ -25,20 +26,18 @@ import re
 
 vulnerability_patterns = {
     # Symmetric Encryption
-    "DES (56-bit)": (re.compile(r'\bDES\b(?!ede)'), "High"),  # Matches DES but not DESede
+    "DES (56-bit)": (re.compile(r'\bDES\b(?!ede)'), "High"),  # Matches DES but not DES ede
     "3DES (168-bit)": (re.compile(r'\b(DESede|3DES)\b'), "High"),  # Java/C/Python 3DES
     "Blowfish (64-bit block)": (re.compile(r'\bBlowfish\b'), "Medium"),  # General Blowfish usage
     "AES-ECB": (re.compile(r'AES.*?ECB'), "High"),  # AES in ECB mode
-
     "AES-CBC (128-bit)": (
-        re.compile(
+re.compile(
             r'AES.*?MODE_CBC.*?(\b16\b|\b128\b|key\s*=\s*(?:b[\'\"][^\'\"{16}][\'\"]]|os\.urandom\(16\)))'
             r'(?!.*?(24|32|192|256))',  # Αποκλείει αναφορές σε AES-192/256
             re.DOTALL
         ),
         "Safe*"
     ),
-
     "AES-CBC (192-bit)": (
         re.compile(
             r'AES.*?MODE_CBC.*?(\b24\b|\b192\b|key\s*=\s*(?:b[\'\"][^\'\"{24}][\'\"]]|os\.urandom\(24\)))'
@@ -47,7 +46,6 @@ vulnerability_patterns = {
         ),
         "Safe*"
     ),
-
     "AES-CBC (256-bit)": (
         re.compile(
             r'AES.*?MODE_CBC.*?(\b32\b|\b256\b|key\s*=\s*(?:b[\'\"][^\'\"{32}][\'\"]]|os\.urandom\(32\)))'
@@ -73,11 +71,11 @@ vulnerability_patterns = {
     ),
     "RSA-3072": (
         re.compile(r'(int\s+keySize\s*=\s*3072\s*;|KeyPairGenerator\s+.*?\.initialize\s*\(\s*3072\s*\))', re.DOTALL),
-        "Safe"
+        "Safe*"
     ),
     "RSA-4096": (
         re.compile(r'(int\s+keySize\s*=\s*4096\s*;|KeyPairGenerator\s+.*?\.initialize\s*\(\s*4096\s*\))', re.DOTALL),
-        "Safe"
+        "Safe*"
     ),
 
     # Hash Functions
@@ -143,18 +141,23 @@ def show_gui():
     root.title("Cryptographic Inventory Tool")
 
     Label(root, text="Vulnerabilities Found:").pack()
+    Label(root, text="Safe* = Non Post-Quantum Safe").pack()
+    sheet = Sheet(root, headers=["Language", "Vulnerability", "Severity"], auto_resize_columns=20, width=800,height=500)
+    sheet.table_align("center", True)
+    sheet.sync_scroll(root)
 
-    listbox = Listbox(root, width=100, height=20)
-    listbox.pack(side="left")
+    #listbox = Listbox(root, width=100, height=20)
+    #listbox.pack(side="left")
 
     scrollbar = Scrollbar(root)
     scrollbar.pack(side="right", fill="y")
 
-    listbox.config(yscrollcommand=scrollbar.set)
-    scrollbar.config(command=listbox.yview)
+    #listbox.config(yscrollcommand=scrollbar.set)
+    #scrollbar.config(command=listbox.yview)
+
 
     def populate_listbox():
-        listbox.delete(0, END)
+        #listbox.delete(0, END)
         # SQL query to select and sort by severity
         cursor.execute("""
             SELECT file_name, language, vulnerability, severity 
@@ -170,10 +173,12 @@ def show_gui():
                 END
         """)
         for row in cursor.fetchall():
-            print(f"Row: {row}")  # Debug log
-            listbox.insert(END, f"File: {row[0]}, Language: {row[1]}, Vulnerability: {row[2]}, Severity: {row[3]}")
-
-        listbox.insert(END, 'Safe* = Non Post-Quantum Safe')
+            sheet.insert_row(row[1:])
+        sheet.pack(expand=True, fill="both",side="left")
+        #listbox.insert(END, f"File" + tabify('',30) + "Language" + tabify('',30) +"Vulnerability" + tabify('',30) +"Severity")
+        #for row in cursor.fetchall():
+         #   print(f"Row: {row}")  # Debug log
+          #  listbox.insert(END,f"{row[0]} {tabify('',30-len(row[0]))} {row[1]} {row[2]} {row[3]}")
     populate_listbox()
 
     def rescan():
@@ -185,7 +190,6 @@ def show_gui():
 
     root.mainloop()
     conn.close()
-
 
 # Main function
 def main():
