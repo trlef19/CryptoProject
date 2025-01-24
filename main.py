@@ -28,21 +28,25 @@ vulnerability_patterns = {
     "DES (56-bit)": (re.compile(r'\bDES\b(?!ede)'), "High"),  # Matches DES but not DESede
     "3DES (168-bit)": (re.compile(r'\b(DESede|3DES)\b'), "High"),  # Java/C/Python 3DES
     "Blowfish (64-bit block)": (re.compile(r'\bBlowfish\b'), "Medium"),  # General Blowfish usage
-    "AES-ECB": (re.compile(r'AES.*?ECB'), "Medium"),  # AES in ECB mode
-    "AES-CBC (unauthenticated)": (re.compile(r'AES.*?CBC\b(?!.*GCM)'), "Low"),  # Optional: Flag unauthenticated CBC
+
+    "AES-128": (re.compile(r'AES.*?128\b'), "Safe*"),  # Flag AES-128 as High
+
+    "AES-192": (re.compile(r'AES.*?192\b'), "High*"),  # Flag AES-192 as High
+
+    "AES-256": (re.compile(r'AES.*?256\b'), "Safe"),  # Flag AES-256 as Low
 
     # RSA Key Sizes
     "RSA-512": (
         re.compile(r'(int\s+keySize\s*=\s*512\s*;|KeyPairGenerator\s+.*?\.initialize\s*\(\s*512\s*\))', re.DOTALL),
-        "Medium"
+        "High"
     ),
     "RSA-1024": (
         re.compile(r'(int\s+keySize\s*=\s*1024\s*;|KeyPairGenerator\s+.*?\.initialize\s*\(\s*1024\s*\))', re.DOTALL),
-        "Low"
+        "High"
     ),
     "RSA-2048": (
         re.compile(r'(int\s+keySize\s*=\s*2048\s*;|KeyPairGenerator\s+.*?\.initialize\s*\(\s*2048\s*\))', re.DOTALL),
-        "Safe"
+        "Safe*"
     ),
     "RSA-3072": (
         re.compile(r'(int\s+keySize\s*=\s*3072\s*;|KeyPairGenerator\s+.*?\.initialize\s*\(\s*3072\s*\))', re.DOTALL),
@@ -56,6 +60,7 @@ vulnerability_patterns = {
     # Hash Functions
     "MD5": (re.compile(r'\bMD5\b'), "High"),
     "SHA-1": (re.compile(r'\bSHA-1\b'), "High"),
+    "SHA-256": (re.compile(r'\bSHA-256\b'), "Safe*"),
 
     # Insecure Modes (ECB)
     "Blowfish-ECB (C)": (re.compile(r'\bBF_ecb_encrypt\b'), "High"),  # C OpenSSL ECB
@@ -137,6 +142,7 @@ def show_gui():
                     WHEN severity = 'Medium' THEN 2
                     WHEN severity = 'Low' THEN 3
                     WHEN severity = 'Safe' THEN 4
+                    WHEN severity = 'Safe*' THEN 5
                 END
         """)
         for row in cursor.fetchall():

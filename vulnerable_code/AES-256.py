@@ -1,30 +1,28 @@
-from cryptography.hazmat.primitives.ciphers import Cipher, algorithms, modes
-from cryptography.hazmat.backends import default_backend
-from cryptography.hazmat.primitives import padding
-import os
+from Crypto.Cipher import AES
+from Crypto.Util.Padding import pad, unpad
+import base64
 
+def aes_encrypt_ecb(key, plaintext):
+    cipher = AES.new(key, AES.MODE_ECB)
+    padded_data = pad(plaintext.encode(), AES.block_size)
+    encrypted_data = cipher.encrypt(padded_data)
+    return base64.b64encode(encrypted_data).decode()
 
-def aes_encrypt_decrypt(key_size, plain):
-    # Generate key and IV
-    key = os.urandom(key_size // 32)
-    iv = os.urandom(16)
+def aes_decrypt_ecb(key, encrypted_text):
+    cipher = AES.new(key, AES.MODE_ECB)
+    encrypted_data = base64.b64decode(encrypted_text)
+    decrypted_data = unpad(cipher.decrypt(encrypted_data), AES.block_size)
+    return decrypted_data.decode()
 
-    # Encrypt
-    cipher = Cipher(algorithms.AES(key), modes.CBC(iv), backend=default_backend())
-    encryptor = cipher.encryptor()
-    padder = padding.PKCS7(128).padder()
-    padded_data = padder.update(plain.encode()) + padder.finalize()
-    cipher = encryptor.update(padded_data) + encryptor.finalize()
+if __name__ == "__main__":
+    # 16-byte (256-bit) key
+    key = b'1234567890abcdef1234567890abcdef'
 
-    # Decrypt
-    decryptor = cipher.decryptor()
-    unpadder = padding.PKCS7(128).unpadder()
-    decrypted_data = decryptor.update(cipher) + decryptor.finalize()
-    unpadded_data = unpadder.update(decrypted_data) + unpadder.finalize()
+    plaintext = "Hello, AES-256 ECB!"
+    print(f"Original Text: {plaintext}")
 
-    return cipher, unpadded_data.decode()
+    encrypted_text = aes_encrypt_ecb(key, plaintext)
+    print(f"Encrypted Text: {encrypted_text}")
 
-
-# Example usage for AES-256
-ciphertext, plaintext = aes_encrypt_decrypt(256, "Hello, AES!")
-print(f"Decrypted: {plaintext}")
+    decrypted_text = aes_decrypt_ecb(key, encrypted_text)
+    print(f"Decrypted Text: {decrypted_text}")
