@@ -28,12 +28,35 @@ vulnerability_patterns = {
     "DES (56-bit)": (re.compile(r'\bDES\b(?!ede)'), "High"),  # Matches DES but not DESede
     "3DES (168-bit)": (re.compile(r'\b(DESede|3DES)\b'), "High"),  # Java/C/Python 3DES
     "Blowfish (64-bit block)": (re.compile(r'\bBlowfish\b'), "Medium"),  # General Blowfish usage
+    "AES-ECB": (re.compile(r'AES.*?ECB'), "High"),  # AES in ECB mode
 
-    "AES-128": (re.compile(r'AES.*?128\b'), "Safe*"),  # Flag AES-128 as High
+    "AES-CBC (128-bit)": (
+        re.compile(
+            r'AES.*?MODE_CBC.*?(\b16\b|\b128\b|key\s*=\s*(?:b[\'\"][^\'\"{16}][\'\"]]|os\.urandom\(16\)))'
+            r'(?!.*?(24|32|192|256))',  # Αποκλείει αναφορές σε AES-192/256
+            re.DOTALL
+        ),
+        "Safe*"
+    ),
 
-    "AES-192": (re.compile(r'AES.*?192\b'), "High*"),  # Flag AES-192 as High
+    "AES-CBC (192-bit)": (
+        re.compile(
+            r'AES.*?MODE_CBC.*?(\b24\b|\b192\b|key\s*=\s*(?:b[\'\"][^\'\"{24}][\'\"]]|os\.urandom\(24\)))'
+            r'(?!.*?(16|32|128|256))',  # Αποκλείει αναφορές σε AES-128/256
+            re.DOTALL
+        ),
+        "Safe*"
+    ),
 
-    "AES-256": (re.compile(r'AES.*?256\b'), "Safe"),  # Flag AES-256 as Low
+    "AES-CBC (256-bit)": (
+        re.compile(
+            r'AES.*?MODE_CBC.*?(\b32\b|\b256\b|key\s*=\s*(?:b[\'\"][^\'\"{32}][\'\"]]|os\.urandom\(32\)))'
+            r'(?!.*?(16|24|128|192))',  # Αποκλείει αναφορές σε AES-128/192
+            re.DOTALL
+        ),
+        "Safe"
+    ),
+
 
     # RSA Key Sizes
     "RSA-512": (
@@ -141,8 +164,9 @@ def show_gui():
                     WHEN severity = 'High' THEN 1
                     WHEN severity = 'Medium' THEN 2
                     WHEN severity = 'Low' THEN 3
-                    WHEN severity = 'Safe' THEN 4
-                    WHEN severity = 'Safe*' THEN 5
+                    WHEN severity = 'Safe*' THEN 4
+                    WHEN severity = 'Safe' THEN 5
+                    ELSE 6
                 END
         """)
         for row in cursor.fetchall():

@@ -26,7 +26,7 @@ def aes_decrypt_ecb(the_key, ciphertext):
 
 
 # Το κλειδί πρέπει να είναι 16 bytes για AES-128
-key = b'very awesome key'
+key = b'my awesome key'
 
 plaintext = "Αυτό είναι το μυστικό μήνυμα."
 print("Αρχικό μήνυμα:", plaintext)
