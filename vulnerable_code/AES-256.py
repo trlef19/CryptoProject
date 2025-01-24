@@ -4,7 +4,7 @@ from cryptography.hazmat.primitives import padding
 import os
 
 
-def aes_encrypt_decrypt(key_size, plaintext):
+def aes_encrypt_decrypt(key_size, plain):
     # Generate key and IV
     key = os.urandom(key_size // 32)
     iv = os.urandom(16)
@@ -13,16 +13,16 @@ def aes_encrypt_decrypt(key_size, plaintext):
     cipher = Cipher(algorithms.AES(key), modes.CBC(iv), backend=default_backend())
     encryptor = cipher.encryptor()
     padder = padding.PKCS7(128).padder()
-    padded_data = padder.update(plaintext.encode()) + padder.finalize()
-    ciphertext = encryptor.update(padded_data) + encryptor.finalize()
+    padded_data = padder.update(plain.encode()) + padder.finalize()
+    cipher = encryptor.update(padded_data) + encryptor.finalize()
 
     # Decrypt
     decryptor = cipher.decryptor()
     unpadder = padding.PKCS7(128).unpadder()
-    decrypted_data = decryptor.update(ciphertext) + decryptor.finalize()
+    decrypted_data = decryptor.update(cipher) + decryptor.finalize()
     unpadded_data = unpadder.update(decrypted_data) + unpadder.finalize()
 
-    return ciphertext, unpadded_data.decode()
+    return cipher, unpadded_data.decode()
 
 
 # Example usage for AES-256
