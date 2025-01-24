@@ -149,6 +149,7 @@ def show_gui():
             print(f"Row: {row}")  # Debug log
             listbox.insert(END, f"File: {row[0]}, Language: {row[1]}, Vulnerability: {row[2]}, Severity: {row[3]}")
 
+        listbox.insert(END, 'Safe* = Non Post-Quantum Safe')
     populate_listbox()
 
     def rescan():
