@@ -144,7 +144,6 @@ def show_gui():
     Label(root, text="Safe* = Non Post-Quantum Safe").pack()
     sheet = Sheet(root, headers=["Language", "Vulnerability", "Severity"], auto_resize_columns=20, width=800,height=500)
     sheet.table_align("center", True)
-    sheet.sync_scroll(root)
 
     #listbox = Listbox(root, width=100, height=20)
     #listbox.pack(side="left")
@@ -153,12 +152,13 @@ def show_gui():
     scrollbar.pack(side="right", fill="y")
 
     #listbox.config(yscrollcommand=scrollbar.set)
+    sheet.sync_scroll(scrollbar.set)
     #scrollbar.config(command=listbox.yview)
 
 
     def populate_listbox():
         #listbox.delete(0, END)
-        # SQL query to select and sort by severity
+        # SQL query to select and sort by severity.
         cursor.execute("""
             SELECT file_name, language, vulnerability, severity 
             FROM Findings 
@@ -174,6 +174,9 @@ def show_gui():
         """)
         for row in cursor.fetchall():
             sheet.insert_row(row[1:])
+        sheet.insert_row(["Files scanned:", cursor.execute("""SELECT COUNT(DISTINCT file_name) FROM Findings""").fetchone()[0]])
+        sheet.insert_row(["Vulnerable files found:", cursor.execute(
+            """SELECT COUNT(DISTINCT file_name) FROM Findings WHERE severity == 'High' OR severity == 'Medium'""").fetchone()[0]])
         sheet.pack(expand=True, fill="both",side="left")
         #listbox.insert(END, f"File" + tabify('',30) + "Language" + tabify('',30) +"Vulnerability" + tabify('',30) +"Severity")
         #for row in cursor.fetchall():
@@ -187,7 +190,7 @@ def show_gui():
 
     Button(root, text="Rescan", command=rescan).pack()
     Button(root, text="Exit", command=root.quit).pack()
-
+    root.protocol("WM_DELETE_WINDOW", root.quit())
     root.mainloop()
     conn.close()
 
