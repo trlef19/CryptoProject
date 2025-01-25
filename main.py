@@ -7,6 +7,7 @@ from tksheet import Sheet
 
 # Database setup
 def setup_database():
+    """Αρχικοποίηση της βάσης δεδομένων"""
     conn = sqlite3.connect("crypto_inventory.db")
     cursor = conn.cursor()
     cursor.execute("""
@@ -22,61 +23,38 @@ def setup_database():
     conn.close()
 
 
-import re
-
 vulnerability_patterns = {
     # Symmetric Encryption
     "DES (56-bit)": (re.compile(r'\bDES\b(?!ede)'), "High"),  # Matches DES but not DES ede
     "3DES (168-bit)": (re.compile(r'\b(DESede|3DES)\b'), "High"),  # Java/C/Python 3DES
     "Blowfish (64-bit block)": (re.compile(r'\bBlowfish\b'), "Medium"),  # General Blowfish usage
     "AES-ECB": (re.compile(r'AES.*?ECB'), "High"),  # AES in ECB mode
-    "AES-CBC (128-bit)": (
-re.compile(
-            r'AES.*?MODE_CBC.*?(\b16\b|\b128\b|key\s*=\s*(?:b[\'\"][^\'\"{16}][\'\"]]|os\.urandom\(16\)))'
-            r'(?!.*?(24|32|192|256))',  # Αποκλείει αναφορές σε AES-192/256
-            re.DOTALL
-        ),
-        "Safe*"
-    ),
-    "AES-CBC (192-bit)": (
-        re.compile(
-            r'AES.*?MODE_CBC.*?(\b24\b|\b192\b|key\s*=\s*(?:b[\'\"][^\'\"{24}][\'\"]]|os\.urandom\(24\)))'
-            r'(?!.*?(16|32|128|256))',  # Αποκλείει αναφορές σε AES-128/256
-            re.DOTALL
-        ),
-        "Safe*"
-    ),
-    "AES-CBC (256-bit)": (
-        re.compile(
-            r'AES.*?MODE_CBC.*?(\b32\b|\b256\b|key\s*=\s*(?:b[\'\"][^\'\"{32}][\'\"]]|os\.urandom\(32\)))'
-            r'(?!.*?(16|24|128|192))',  # Αποκλείει αναφορές σε AES-128/192
-            re.DOTALL
-        ),
-        "Safe"
-    ),
-
+    "AES-CBC (128-bit)": (re.compile(
+        r'AES.*?MODE_CBC.*?(\b16\b|\b128\b|key\s*=\s*(?:b[\'\"][^\'\"{16}][\'\"]]|os\.urandom\(16\)))'
+        r'(?!.*?(24|32|192|256))', re.DOTALL), "Safe*"),  # Αποκλείει αναφορές σε AES-192/256
+    "AES-CBC (192-bit)": (re.compile(
+        r'AES.*?MODE_CBC.*?(\b24\b|\b192\b|key\s*=\s*(?:b[\'\"][^\'\"{24}][\'\"]]|os\.urandom\(24\)))'
+        r'(?!.*?(16|32|128|256))', re.DOTALL), "Safe*"),  # Αποκλείει αναφορές σε AES-128/256
+    "AES-CBC (256-bit)": (re.compile(
+        r'AES.*?MODE_CBC.*?(\b32\b|\b256\b|key\s*=\s*(?:b[\'\"][^\'\"{32}][\'\"]]|os\.urandom\(32\)))'
+        r'(?!.*?(16|24|128|192))', re.DOTALL), "Safe"),  # Αποκλείει αναφορές σε AES-128/192
 
     # RSA Key Sizes
     "RSA-512": (
         re.compile(r'(int\s+keySize\s*=\s*512\s*;|KeyPairGenerator\s+.*?\.initialize\s*\(\s*512\s*\))', re.DOTALL),
-        "High"
-    ),
+        "High"),
     "RSA-1024": (
         re.compile(r'(int\s+keySize\s*=\s*1024\s*;|KeyPairGenerator\s+.*?\.initialize\s*\(\s*1024\s*\))', re.DOTALL),
-        "High"
-    ),
+        "High"),
     "RSA-2048": (
         re.compile(r'(int\s+keySize\s*=\s*2048\s*;|KeyPairGenerator\s+.*?\.initialize\s*\(\s*2048\s*\))', re.DOTALL),
-        "Safe*"
-    ),
+        "Safe*"),
     "RSA-3072": (
         re.compile(r'(int\s+keySize\s*=\s*3072\s*;|KeyPairGenerator\s+.*?\.initialize\s*\(\s*3072\s*\))', re.DOTALL),
-        "Safe*"
-    ),
+        "Safe*"),
     "RSA-4096": (
         re.compile(r'(int\s+keySize\s*=\s*4096\s*;|KeyPairGenerator\s+.*?\.initialize\s*\(\s*4096\s*\))', re.DOTALL),
-        "Safe*"
-    ),
+        "Safe*"),
 
     # Hash Functions
     "MD5": (re.compile(r'\bMD5\b'), "High"),
@@ -90,8 +68,9 @@ re.compile(
 }
 
 
-# Scan files for vulnerabilities
 def scan_folder(folder_path):
+    """Σάρωση των αρχείων για ευπάθειες
+    :param folder_path: Η διαδρομή του φακέλου που θα σαρωθεί"""
     conn = sqlite3.connect("crypto_inventory.db")
     cursor = conn.cursor()
 
@@ -108,7 +87,6 @@ def scan_folder(folder_path):
             if file.split('.')[-1] not in {'c', 'java', 'py'}:
                 print(f"Skipping unsupported file type: {file}")
                 continue
-
             try:
                 with open(file_path, "r", encoding="utf-8", errors="ignore") as f:
                     content = f.read()
@@ -132,8 +110,8 @@ def scan_folder(folder_path):
     conn.close()
 
 
-# GUI for displaying results
 def show_gui():
+    """Εμφάνιση των αποτελεσμάτων σε γραφικό περιβάλλον"""
     conn = sqlite3.connect("crypto_inventory.db")
     cursor = conn.cursor()
 
@@ -142,21 +120,22 @@ def show_gui():
 
     Label(root, text="Vulnerabilities Found:").pack()
     Label(root, text="Safe* = Non Post-Quantum Safe").pack()
-    sheet = Sheet(root, headers=["Language", "Vulnerability", "Severity"], auto_resize_columns=20, width=800,height=500)
+    sheet = Sheet(root, headers=["Language", "Vulnerability", "Severity"], auto_resize_columns=20, width=800,
+                  height=500)
     sheet.table_align("center", True)
 
     #listbox = Listbox(root, width=100, height=20)
     #listbox.pack(side="left")
 
-    scrollbar = Scrollbar(root)
-    scrollbar.pack(side="right", fill="y")
+    #scrollbar = Scrollbar(root)
+    #scrollbar.pack(side="right", fill="y")
 
     #listbox.config(yscrollcommand=scrollbar.set)
-    sheet.sync_scroll(scrollbar.set)
+
     #scrollbar.config(command=listbox.yview)
 
-
     def populate_listbox():
+        """Εμφάνιση των ευπαθειών σε Υπολογιστικό Φύλλο"""
         #listbox.delete(0, END)
         # SQL query to select and sort by severity.
         cursor.execute("""
@@ -174,14 +153,19 @@ def show_gui():
         """)
         for row in cursor.fetchall():
             sheet.insert_row(row[1:])
-        sheet.insert_row(["Files scanned:", cursor.execute("""SELECT COUNT(DISTINCT file_name) FROM Findings""").fetchone()[0]])
+        sheet.insert_row(
+            ["Files scanned:", cursor.execute("""SELECT COUNT(DISTINCT file_name) FROM Findings""").fetchone()[0]])
         sheet.insert_row(["Vulnerable files found:", cursor.execute(
             """SELECT COUNT(DISTINCT file_name) FROM Findings WHERE severity == 'High' OR severity == 'Medium'""").fetchone()[0]])
-        sheet.pack(expand=True, fill="both",side="left")
+        sheet.insert_row(["Java files:", cursor.execute("""SELECT COUNT(DISTINCT file_name) FROM Findings WHERE language == 'java'""").fetchone()[0]])
+        sheet.insert_row(["Python files:", cursor.execute("""SELECT COUNT(DISTINCT file_name) FROM Findings WHERE language == 'py'""").fetchone()[0]])
+        sheet.insert_row(["C files:", cursor.execute("""SELECT COUNT(DISTINCT file_name) FROM Findings WHERE language == 'c'""").fetchone()[0]])
+        sheet.pack(expand=True, fill="both", side="left")
         #listbox.insert(END, f"File" + tabify('',30) + "Language" + tabify('',30) +"Vulnerability" + tabify('',30) +"Severity")
         #for row in cursor.fetchall():
-         #   print(f"Row: {row}")  # Debug log
-          #  listbox.insert(END,f"{row[0]} {tabify('',30-len(row[0]))} {row[1]} {row[2]} {row[3]}")
+        #   print(f"Row: {row}")  # Debug log
+        #  listbox.insert(END,f"{row[0]} {tabify('',30-len(row[0]))} {row[1]} {row[2]} {row[3]}")
+
     populate_listbox()
 
     def rescan():
@@ -193,6 +177,7 @@ def show_gui():
     root.protocol("WM_DELETE_WINDOW", root.quit())
     root.mainloop()
     conn.close()
+
 
 # Main function
 def main():
