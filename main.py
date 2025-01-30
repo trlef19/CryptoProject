@@ -71,13 +71,11 @@ def scan_folder(folder_path):
 
     # Clear old results
     cursor.execute("DELETE FROM Findings")
-
     for root, _, files in os.walk(folder_path):
         print(f"Files found in: {root}")
         for file in files:
             print(f"Scanning file: {file}")
             file_path = os.path.join(root, file)
-
             # Skip unsupported file types
             if file.split('.')[-1] not in {'c', 'java', 'py'}:
                 print(f"Skipping unsupported file type: {file}")
@@ -88,7 +86,6 @@ def scan_folder(folder_path):
             except Exception as e:
                 print(f"Error reading {file_path}: {e}")
                 continue
-
             # Match vulnerabilities in the file
             for vuln_name, (pattern, severity) in vulnerability_patterns.items():
                 if pattern.search(content):
@@ -109,14 +106,11 @@ def show_gui():
     """Εμφάνιση των αποτελεσμάτων σε γραφικό περιβάλλον"""
     conn = sqlite3.connect("crypto_inventory.db")
     cursor = conn.cursor()
-
     root = Tk()
     root.title("Cryptographic Inventory Tool")
-
     Label(root, text="Vulnerabilities Found:").pack()
     Label(root, text="Safe* = Non Post-Quantum Safe").pack()
-    sheet = Sheet(root, headers=["Language", "Vulnerability", "Severity"], auto_resize_columns=20, width=800,
-                  height=500)
+    sheet = Sheet(root, headers=["Language", "Vulnerability", "Severity"], auto_resize_columns=20, width=800, height=500)
     sheet.table_align("center", True)
 
     def populate_sheet():
@@ -135,6 +129,8 @@ def show_gui():
                     ELSE 6
                 END
         """)
+        if sheet.total_rows() > 0:
+            sheet.reset(table=True, header=False)
         for row in cursor.fetchall():
             sheet.insert_row(row[1:])
         sheet.insert_row(
@@ -145,7 +141,6 @@ def show_gui():
         sheet.insert_row(["Python files:", cursor.execute("""SELECT COUNT(DISTINCT file_name) FROM Findings WHERE language == 'py'""").fetchone()[0]])
         sheet.insert_row(["C files:", cursor.execute("""SELECT COUNT(DISTINCT file_name) FROM Findings WHERE language == 'c'""").fetchone()[0]])
         sheet.pack(expand=True, fill="both", side="left")
-
     populate_sheet()
 
     def rescan():

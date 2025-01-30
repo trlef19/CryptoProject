@@ -18,7 +18,7 @@ replacement_map = {
 
 
 def setup_database():
-    """The simulator database set up."""
+    """Ρύθμιση βάσης δεδομένων προσομοιωτή."""
     conn = sqlite3.connect("crypto_inventory.db")
     cursor = conn.cursor()
     cursor.execute("""
@@ -28,8 +28,7 @@ def setup_database():
         language TEXT,
         vulnerability TEXT,
         recommended TEXT
-    );
-    """)
+    );""")
     cursor.execute("""
     CREATE TABLE IF NOT EXISTS Simulation_Stats (
         id INTEGER PRIMARY KEY,
@@ -37,18 +36,16 @@ def setup_database():
         vulnerable_files INTEGER,
         safe_replacements INTEGER,
         timestamp DATETIME DEFAULT CURRENT_TIMESTAMP
-    );
-    """)
+    );""")
     conn.commit()
     conn.close()
 
 
 def analyze_findings():
-    """Analyze findings from Part 2 database and suggest replacements."""
+    """Ανάλυση ευρημάτων από βάση δεδομένων της Φάσης 2 και προτάσεις αλλαγών."""
     conn = sqlite3.connect("crypto_inventory.db")
     cursor = conn.cursor()
     cursor.execute("DELETE FROM Recommendations")  # Clear previous results
-
     cursor.execute("SELECT file_name, language, vulnerability FROM Findings")
     for file_name, language, vulnerability in cursor.fetchall():
         recommended = replacement_map.get(vulnerability, "No change needed")
@@ -60,13 +57,12 @@ def analyze_findings():
 
 
 def update_stats():
-    """Update simulation statistics."""
+    """Ενημέρωση στατιστικών προσομοίωσης."""
     conn = sqlite3.connect("crypto_inventory.db")
     cursor = conn.cursor()
     cursor.execute("""
         SELECT COUNT(DISTINCT file_name), COUNT(CASE WHEN recommended != 'No change needed' THEN 1 END) FROM Recommendations""")
     total_files, fixed_files = cursor.fetchone()
-
     cursor.execute("""
         INSERT INTO Simulation_Stats (total_files, vulnerable_files, safe_replacements) VALUES (?, ?, ?)
         """, (total_files, fixed_files, fixed_files))
@@ -75,7 +71,7 @@ def update_stats():
 
 
 def export_to_csv():
-    """Export simulation results to CSV."""
+    """Εξαγωγή αποτελεσμάτων προσομοίωσης σε CSV."""
     conn = sqlite3.connect("crypto_inventory.db")
     cursor = conn.cursor()
     with open("crypto_simulation_results.csv", "w", newline="") as f:
@@ -88,18 +84,14 @@ def export_to_csv():
 
 
 def show_gui():
-    """Display the Crypto Agility Simulator GUI."""
+    """Εμφάνιση του Crypto Agility Simulator GUI."""
     conn = sqlite3.connect("crypto_inventory.db")
     cursor = conn.cursor()
-
     root = Tk()
     root.title("Crypto Agility Simulator")
-
     Label(root, text="Suggested Crypto Upgrades:").pack()
-    sheet = Sheet(root, headers=["File Name", "Language", "Vulnerability", "Recommended Upgrade"],
-                  auto_resize_columns=20, width=800,height=500)
+    sheet = Sheet(root, headers=["File", "Language", "Vulnerability", "Recommended Upgrade"],auto_resize_columns=20, width=800,height=500)
     sheet.pack(expand=True, fill="both")
-
     cursor.execute("SELECT file_name, language, vulnerability, recommended FROM Recommendations")
     for row in cursor.fetchall():
         sheet.insert_row(row)
