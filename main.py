@@ -40,16 +40,11 @@ vulnerability_patterns = {
         r'(?!.*?(16|24|128|192))', re.DOTALL), "Safe"),  # Αποκλείει αναφορές σε AES-128/192
 
     # RSA Key Sizes
-    "RSA-512": (
-        re.compile(r'(int\s+keySize\s*=\s*512\s*;|KeyPairGenerator\s+.*?\.initialize\s*\(\s*512\s*\))', re.DOTALL),"High"),
-    "RSA-1024": (
-        re.compile(r'(int\s+keySize\s*=\s*1024\s*;|KeyPairGenerator\s+.*?\.initialize\s*\(\s*1024\s*\))', re.DOTALL),"High"),
-    "RSA-2048": (
-        re.compile(r'(int\s+keySize\s*=\s*2048\s*;|KeyPairGenerator\s+.*?\.initialize\s*\(\s*2048\s*\))', re.DOTALL),"Safe*"),
-    "RSA-3072": (
-        re.compile(r'(int\s+keySize\s*=\s*3072\s*;|KeyPairGenerator\s+.*?\.initialize\s*\(\s*3072\s*\))', re.DOTALL),"Safe*"),
-    "RSA-4096": (
-        re.compile(r'(int\s+keySize\s*=\s*4096\s*;|KeyPairGenerator\s+.*?\.initialize\s*\(\s*4096\s*\))', re.DOTALL),"Safe*"),
+    "RSA-512": (re.compile(r'(int\s+keySize\s*=\s*512\s*;|KeyPairGenerator\s+.*?\.initialize\s*\(\s*512\s*\))', re.DOTALL),"High"),
+    "RSA-1024": (re.compile(r'(int\s+keySize\s*=\s*1024\s*;|KeyPairGenerator\s+.*?\.initialize\s*\(\s*1024\s*\))', re.DOTALL),"High"),
+    "RSA-2048": (re.compile(r'(int\s+keySize\s*=\s*2048\s*;|KeyPairGenerator\s+.*?\.initialize\s*\(\s*2048\s*\))', re.DOTALL),"Safe*"),
+    "RSA-3072": (re.compile(r'(int\s+keySize\s*=\s*3072\s*;|KeyPairGenerator\s+.*?\.initialize\s*\(\s*3072\s*\))', re.DOTALL),"Safe*"),
+    "RSA-4096": (re.compile(r'(int\s+keySize\s*=\s*4096\s*;|KeyPairGenerator\s+.*?\.initialize\s*\(\s*4096\s*\))', re.DOTALL),"Safe*"),
 
     # Hash Functions
     "MD5": (re.compile(r'\bMD5\b'), "High"),
@@ -93,8 +88,7 @@ def scan_folder(folder_path):
                     try:
                         cursor.execute(
                             "INSERT INTO Findings (file_name, language, vulnerability, severity) VALUES (?, ?, ?, ?)",
-                            (file, file.split('.')[-1], vuln_name, severity)
-                        )
+                            (file, file.split('.')[-1], vuln_name, severity))
                     except sqlite3.Error as e:
                         print(f"Database error for file {file}: {e}")
 
