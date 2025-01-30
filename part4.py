@@ -72,21 +72,30 @@ def update_code():
 
     for file_name, vulnerability in cursor.fetchall():
         source_file = os.path.join("vulnerable_code", file_name)
-        backup_file = os.path.join("backup_code", file_name)
+        backup_folder = "backup_code"
+        os.makedirs(backup_folder, exist_ok=True)  # Ensure backup directory exists
+
+        # Generate unique backup file name
+        backup_file = os.path.join(backup_folder, file_name)
+        if os.path.exists(backup_file):
+            base, ext = os.path.splitext(backup_file)
+            counter = 1
+            while os.path.exists(f"{base}_{counter}{ext}"):
+                counter += 1
+            backup_file = f"{base}_{counter}{ext}"
 
         if vulnerability in regex_patterns:
             pattern = regex_patterns[vulnerability]
             replacement = replacement_map[vulnerability]
             try:
-                os.makedirs("backup_code", exist_ok=True)  # Ensure the backup directory exists
                 with open(source_file, "r", encoding="utf-8", errors="ignore") as f:
                     content = f.read()
                 new_content = pattern.sub(replacement, content)
                 if content != new_content:
-                    os.rename(source_file, backup_file)  # Move the original file to backup_code
+                    os.rename(source_file, backup_file)  # Move original file to backup folder
                     with open(source_file, "w", encoding="utf-8") as f:
                         f.write(new_content)
-                    print(f"Updated {source_file} (Backup moved to {backup_file})")
+                    print(f"Updated {source_file} (Backup saved as {backup_file})")
             except Exception as e:
                 print(f"Error updating {source_file}: {e}")
     conn.close()
