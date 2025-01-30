@@ -105,10 +105,10 @@ def show_gui():
         sheet.insert_row(row)
 
     def refresh():
-        cursor.execute("DELETE FROM Recommendations")
+        #cursor.execute("DELETE FROM Recommendations")
         analyze_findings()
         update_stats()
-        sheet.delete_rows(sheet.get_total_rows())
+        sheet.reset(table=True)
         cursor.execute("SELECT file_name, language, vulnerability, recommended FROM Recommendations")
         for sheet_row in cursor.fetchall():
             sheet.insert_row(sheet_row)
