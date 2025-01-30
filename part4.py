@@ -10,7 +10,7 @@ replacement_map = {
     "Blowfish (64-bit block)": "AES-256",
     "AES-ECB": "AES-GCM",
     "AES-CBC (128-bit)": "AES-GCM (256-bit)",
-    "RSA-512": "RSA-4096",
+    "RSA-512": "RSA-3072",
     "RSA-1024": "RSA-4096",
     "MD5": "SHA-256",
     "SHA-1": "SHA-512"
@@ -97,7 +97,7 @@ def show_gui():
 
     Label(root, text="Suggested Crypto Upgrades:").pack()
     sheet = Sheet(root, headers=["File Name", "Language", "Vulnerability", "Recommended Upgrade"],
-                  auto_resize_columns=True)
+                  auto_resize_columns=20, width=800,height=500)
     sheet.pack(expand=True, fill="both")
 
     cursor.execute("SELECT file_name, language, vulnerability, recommended FROM Recommendations")
@@ -108,7 +108,7 @@ def show_gui():
         #cursor.execute("DELETE FROM Recommendations")
         analyze_findings()
         update_stats()
-        sheet.reset(table=True)
+        sheet.reset(table=True,header=False)
         cursor.execute("SELECT file_name, language, vulnerability, recommended FROM Recommendations")
         for sheet_row in cursor.fetchall():
             sheet.insert_row(sheet_row)
