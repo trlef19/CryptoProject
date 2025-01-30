@@ -1,5 +1,7 @@
+import os
 import sqlite3
 import csv
+import re
 from tkinter import Tk, Button, Label
 from tksheet import Sheet
 
@@ -10,15 +12,26 @@ replacement_map = {
     "Blowfish (64-bit block)": "AES-256",
     "AES-ECB": "AES-GCM",
     "AES-CBC (128-bit)": "AES-GCM (256-bit)",
-    "RSA-512": "RSA-3072",
+    "RSA-512": "RSA-4096",
     "RSA-1024": "RSA-4096",
     "MD5": "SHA-256",
     "SHA-1": "SHA-512"
 }
 
+regex_patterns = {
+    "DES (56-bit)": re.compile(r'\bDES\b(?!ede)'),
+    "3DES (168-bit)": re.compile(r'\b(DESede|3DES)\b'),
+    "Blowfish (64-bit block)": re.compile(r'\bBlowfish\b'),
+    "AES-ECB": re.compile(r'AES.*?ECB'),
+    "RSA-512": re.compile(r'KeyPairGenerator.*?initialize\(\s*512\s*\)'),
+    "RSA-1024": re.compile(r'KeyPairGenerator.*?initialize\(\s*1024\s*\)'),
+    "MD5": re.compile(r'\bMD5\b'),
+    "SHA-1": re.compile(r'\bSHA-1\b')
+}
+
 
 def setup_database():
-    """Ρύθμιση βάσης δεδομένων προσομοιωτή."""
+    """Ensure the simulator database is set up."""
     conn = sqlite3.connect("crypto_inventory.db")
     cursor = conn.cursor()
     cursor.execute("""
@@ -28,85 +41,84 @@ def setup_database():
         language TEXT,
         vulnerability TEXT,
         recommended TEXT
-    );""")
-    cursor.execute("""
-    CREATE TABLE IF NOT EXISTS Simulation_Stats (
-        id INTEGER PRIMARY KEY,
-        total_files INTEGER,
-        vulnerable_files INTEGER,
-        safe_replacements INTEGER,
-        timestamp DATETIME DEFAULT CURRENT_TIMESTAMP
-    );""")
+    );
+    """)
     conn.commit()
     conn.close()
 
 
 def analyze_findings():
-    """Ανάλυση ευρημάτων από βάση δεδομένων της Φάσης 2 και προτάσεις αλλαγών."""
+    """Analyze findings from the Part 2 database and suggest replacements."""
     conn = sqlite3.connect("crypto_inventory.db")
     cursor = conn.cursor()
     cursor.execute("DELETE FROM Recommendations")  # Clear previous results
+
     cursor.execute("SELECT file_name, language, vulnerability FROM Findings")
     for file_name, language, vulnerability in cursor.fetchall():
         recommended = replacement_map.get(vulnerability, "No change needed")
         cursor.execute("""
-        INSERT INTO Recommendations (file_name, language, vulnerability, recommended) VALUES (?, ?, ?, ?)
+        INSERT INTO Recommendations (file_name, language, vulnerability, recommended)
+        VALUES (?, ?, ?, ?)
         """, (file_name, language, vulnerability, recommended))
     conn.commit()
     conn.close()
 
 
-def update_stats():
-    """Ενημέρωση στατιστικών προσομοίωσης."""
+def update_code():
+    """Automatically replace insecure cryptographic methods in source code files."""
     conn = sqlite3.connect("crypto_inventory.db")
     cursor = conn.cursor()
-    cursor.execute("""
-        SELECT COUNT(DISTINCT file_name), COUNT(CASE WHEN recommended != 'No change needed' THEN 1 END) FROM Recommendations""")
-    total_files, fixed_files = cursor.fetchone()
-    cursor.execute("""
-        INSERT INTO Simulation_Stats (total_files, vulnerable_files, safe_replacements) VALUES (?, ?, ?)
-        """, (total_files, fixed_files, fixed_files))
-    conn.commit()
-    conn.close()
+    cursor.execute("SELECT file_name, vulnerability FROM Recommendations WHERE recommended != 'No change needed'")
 
+    for file_name, vulnerability in cursor.fetchall():
+        source_file = os.path.join("vulnerable_code", file_name)
+        backup_file = os.path.join("backup_code", file_name)
 
-def export_to_csv():
-    """Εξαγωγή αποτελεσμάτων προσομοίωσης σε CSV."""
-    conn = sqlite3.connect("crypto_inventory.db")
-    cursor = conn.cursor()
-    with open("crypto_simulation_results.csv", "w", newline="") as f:
-        writer = csv.writer(f)
-        writer.writerow(["File Name", "Language", "Vulnerability", "Recommended Upgrade"])
-        cursor.execute("SELECT file_name, language, vulnerability, recommended FROM Recommendations")
-        writer.writerows(cursor.fetchall())
+        if vulnerability in regex_patterns:
+            pattern = regex_patterns[vulnerability]
+            replacement = replacement_map[vulnerability]
+            try:
+                os.makedirs("backup_code", exist_ok=True)  # Ensure backup directory exists
+                with open(source_file, "r", encoding="utf-8", errors="ignore") as f:
+                    content = f.read()
+                new_content = pattern.sub(replacement, content)
+                if content != new_content:
+                    os.rename(source_file, backup_file)  # Move original file to backup_code
+                    with open(source_file, "w", encoding="utf-8") as f:
+                        f.write(new_content)
+                    print(f"Updated {source_file} (Backup moved to {backup_file})")
+            except Exception as e:
+                print(f"Error updating {source_file}: {e}")
     conn.close()
-    print("Results exported to crypto_simulation_results.csv")
 
 
 def show_gui():
-    """Εμφάνιση του Crypto Agility Simulator GUI."""
+    """Display the Crypto Agility Simulator GUI."""
     conn = sqlite3.connect("crypto_inventory.db")
     cursor = conn.cursor()
+
     root = Tk()
     root.title("Crypto Agility Simulator")
+
     Label(root, text="Suggested Crypto Upgrades:").pack()
-    sheet = Sheet(root, headers=["File", "Language", "Vulnerability", "Recommended Upgrade"],auto_resize_columns=20, width=800,height=500)
+    sheet = Sheet(root, headers=["File Name", "Language", "Vulnerability", "Recommended Upgrade"],
+                  auto_resize_columns=True)
     sheet.pack(expand=True, fill="both")
+
     cursor.execute("SELECT file_name, language, vulnerability, recommended FROM Recommendations")
     for row in cursor.fetchall():
         sheet.insert_row(row)
 
     def refresh():
-        #cursor.execute("DELETE FROM Recommendations")
+        cursor.execute("DELETE FROM Recommendations")
         analyze_findings()
-        update_stats()
-        sheet.reset(table=True,header=False)
+        sheet.delete_rows(0, sheet.get_total_rows())
         cursor.execute("SELECT file_name, language, vulnerability, recommended FROM Recommendations")
-        for sheet_row in cursor.fetchall():
-            sheet.insert_row(sheet_row)
+        for row in cursor.fetchall():
+            sheet.insert_row(row)
 
     Button(root, text="Rescan & Update", command=refresh).pack()
-    Button(root, text="Export CSV", command=export_to_csv).pack()
+    Button(root, text="Fix Vulnerabilities", command=update_code).pack()
     Button(root, text="Exit", command=root.quit).pack()
     root.protocol("WM_DELETE_WINDOW", root.quit)
     root.mainloop()
@@ -116,7 +128,6 @@ def show_gui():
 def main():
     setup_database()
     analyze_findings()
-    update_stats()
     show_gui()
 
 
