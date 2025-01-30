@@ -12,7 +12,7 @@ replacement_map = {
     "Blowfish (64-bit block)": "AES-256",
     "AES-ECB": "AES-GCM",
     "AES-CBC (128-bit)": "AES-GCM (256-bit)",
-    "RSA-512": "RSA-4096",
+    "RSA-512": "RSA-3072",
     "RSA-1024": "RSA-4096",
     "MD5": "SHA-256",
     "SHA-1": "SHA-512"
@@ -78,12 +78,12 @@ def update_code():
             pattern = regex_patterns[vulnerability]
             replacement = replacement_map[vulnerability]
             try:
-                os.makedirs("backup_code", exist_ok=True)  # Ensure backup directory exists
+                os.makedirs("backup_code", exist_ok=True)  # Ensure the backup directory exists
                 with open(source_file, "r", encoding="utf-8", errors="ignore") as f:
                     content = f.read()
                 new_content = pattern.sub(replacement, content)
                 if content != new_content:
-                    os.rename(source_file, backup_file)  # Move original file to backup_code
+                    os.rename(source_file, backup_file)  # Move the original file to backup_code
                     with open(source_file, "w", encoding="utf-8") as f:
                         f.write(new_content)
                     print(f"Updated {source_file} (Backup moved to {backup_file})")
@@ -110,12 +110,12 @@ def show_gui():
         sheet.insert_row(row)
 
     def refresh():
-        cursor.execute("DELETE FROM Recommendations")
+        #cursor.execute("DELETE FROM Recommendations")
         analyze_findings()
-        sheet.delete_rows(0, sheet.get_total_rows())
+        sheet.reset(table=True, header=False)
         cursor.execute("SELECT file_name, language, vulnerability, recommended FROM Recommendations")
-        for row in cursor.fetchall():
-            sheet.insert_row(row)
+        for sheet_row in cursor.fetchall():
+            sheet.insert_row(sheet_row)
 
     Button(root, text="Rescan & Update", command=refresh).pack()
     Button(root, text="Fix Vulnerabilities", command=update_code).pack()
