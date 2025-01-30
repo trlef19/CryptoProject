@@ -92,6 +92,19 @@ def update_code():
     conn.close()
 
 
+def export_to_csv():
+    """Export recommendations to a CSV file."""
+    conn = sqlite3.connect("crypto_inventory.db")
+    cursor = conn.cursor()
+    with open("crypto_recommendations.csv", "w", newline="") as f:
+        writer = csv.writer(f)
+        writer.writerow(["File Name", "Language", "Vulnerability", "Recommended Upgrade"])
+        cursor.execute("SELECT file_name, language, vulnerability, recommended FROM Recommendations")
+        writer.writerows(cursor.fetchall())
+    conn.close()
+    print("Exported recommendations to crypto_recommendations.csv")
+
+
 def show_gui():
     """Display the Crypto Agility Simulator GUI."""
     conn = sqlite3.connect("crypto_inventory.db")
@@ -119,6 +132,7 @@ def show_gui():
 
     Button(root, text="Rescan & Update", command=refresh).pack()
     Button(root, text="Fix Vulnerabilities", command=update_code).pack()
+    Button(root, text="Export to CSV", command=export_to_csv).pack()
     Button(root, text="Exit", command=root.quit).pack()
     root.protocol("WM_DELETE_WINDOW", root.quit)
     root.mainloop()
