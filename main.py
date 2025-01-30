@@ -1,7 +1,7 @@
 import os
 import re
 import sqlite3
-from tkinter import Tk, Button, Label, Listbox, Scrollbar, END
+from tkinter import Tk, Button, Label
 from tksheet import Sheet
 
 
@@ -41,20 +41,15 @@ vulnerability_patterns = {
 
     # RSA Key Sizes
     "RSA-512": (
-        re.compile(r'(int\s+keySize\s*=\s*512\s*;|KeyPairGenerator\s+.*?\.initialize\s*\(\s*512\s*\))', re.DOTALL),
-        "High"),
+        re.compile(r'(int\s+keySize\s*=\s*512\s*;|KeyPairGenerator\s+.*?\.initialize\s*\(\s*512\s*\))', re.DOTALL),"High"),
     "RSA-1024": (
-        re.compile(r'(int\s+keySize\s*=\s*1024\s*;|KeyPairGenerator\s+.*?\.initialize\s*\(\s*1024\s*\))', re.DOTALL),
-        "High"),
+        re.compile(r'(int\s+keySize\s*=\s*1024\s*;|KeyPairGenerator\s+.*?\.initialize\s*\(\s*1024\s*\))', re.DOTALL),"High"),
     "RSA-2048": (
-        re.compile(r'(int\s+keySize\s*=\s*2048\s*;|KeyPairGenerator\s+.*?\.initialize\s*\(\s*2048\s*\))', re.DOTALL),
-        "Safe*"),
+        re.compile(r'(int\s+keySize\s*=\s*2048\s*;|KeyPairGenerator\s+.*?\.initialize\s*\(\s*2048\s*\))', re.DOTALL),"Safe*"),
     "RSA-3072": (
-        re.compile(r'(int\s+keySize\s*=\s*3072\s*;|KeyPairGenerator\s+.*?\.initialize\s*\(\s*3072\s*\))', re.DOTALL),
-        "Safe*"),
+        re.compile(r'(int\s+keySize\s*=\s*3072\s*;|KeyPairGenerator\s+.*?\.initialize\s*\(\s*3072\s*\))', re.DOTALL),"Safe*"),
     "RSA-4096": (
-        re.compile(r'(int\s+keySize\s*=\s*4096\s*;|KeyPairGenerator\s+.*?\.initialize\s*\(\s*4096\s*\))', re.DOTALL),
-        "Safe*"),
+        re.compile(r'(int\s+keySize\s*=\s*4096\s*;|KeyPairGenerator\s+.*?\.initialize\s*\(\s*4096\s*\))', re.DOTALL),"Safe*"),
 
     # Hash Functions
     "MD5": (re.compile(r'\bMD5\b'), "High"),
@@ -124,16 +119,6 @@ def show_gui():
                   height=500)
     sheet.table_align("center", True)
 
-    #listbox = Listbox(root, width=100, height=20)
-    #listbox.pack(side="left")
-
-    #scrollbar = Scrollbar(root)
-    #scrollbar.pack(side="right", fill="y")
-
-    #listbox.config(yscrollcommand=scrollbar.set)
-
-    #scrollbar.config(command=listbox.yview)
-
     def populate_listbox():
         """Εμφάνιση των ευπαθειών σε Υπολογιστικό Φύλλο"""
         #listbox.delete(0, END)
@@ -161,10 +146,6 @@ def show_gui():
         sheet.insert_row(["Python files:", cursor.execute("""SELECT COUNT(DISTINCT file_name) FROM Findings WHERE language == 'py'""").fetchone()[0]])
         sheet.insert_row(["C files:", cursor.execute("""SELECT COUNT(DISTINCT file_name) FROM Findings WHERE language == 'c'""").fetchone()[0]])
         sheet.pack(expand=True, fill="both", side="left")
-        #listbox.insert(END, f"File" + tabify('',30) + "Language" + tabify('',30) +"Vulnerability" + tabify('',30) +"Severity")
-        #for row in cursor.fetchall():
-        #   print(f"Row: {row}")  # Debug log
-        #  listbox.insert(END,f"{row[0]} {tabify('',30-len(row[0]))} {row[1]} {row[2]} {row[3]}")
 
     populate_listbox()
 
