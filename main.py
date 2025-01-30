@@ -119,9 +119,8 @@ def show_gui():
                   height=500)
     sheet.table_align("center", True)
 
-    def populate_listbox():
+    def populate_sheet():
         """Εμφάνιση των ευπαθειών σε Υπολογιστικό Φύλλο"""
-        #listbox.delete(0, END)
         # SQL query to select and sort by severity.
         cursor.execute("""
             SELECT file_name, language, vulnerability, severity 
@@ -147,11 +146,11 @@ def show_gui():
         sheet.insert_row(["C files:", cursor.execute("""SELECT COUNT(DISTINCT file_name) FROM Findings WHERE language == 'c'""").fetchone()[0]])
         sheet.pack(expand=True, fill="both", side="left")
 
-    populate_listbox()
+    populate_sheet()
 
     def rescan():
         scan_folder("./Vulnerable_code")
-        populate_listbox()
+        populate_sheet()
 
     Button(root, text="Rescan", command=rescan).pack()
     Button(root, text="Exit", command=root.quit).pack()

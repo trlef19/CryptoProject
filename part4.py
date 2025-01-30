@@ -1,4 +1,3 @@
-import os
 import sqlite3
 import csv
 from tkinter import Tk, Button, Label
@@ -19,7 +18,7 @@ replacement_map = {
 
 
 def setup_database():
-    """Ensure the simulator database is set up."""
+    """The simulator database set up."""
     conn = sqlite3.connect("crypto_inventory.db")
     cursor = conn.cursor()
     cursor.execute("""
@@ -45,7 +44,7 @@ def setup_database():
 
 
 def analyze_findings():
-    """Analyze findings from the Part 2 database and suggest replacements."""
+    """Analyze findings from Part 2 database and suggest replacements."""
     conn = sqlite3.connect("crypto_inventory.db")
     cursor = conn.cursor()
     cursor.execute("DELETE FROM Recommendations")  # Clear previous results
@@ -54,8 +53,7 @@ def analyze_findings():
     for file_name, language, vulnerability in cursor.fetchall():
         recommended = replacement_map.get(vulnerability, "No change needed")
         cursor.execute("""
-        INSERT INTO Recommendations (file_name, language, vulnerability, recommended)
-        VALUES (?, ?, ?, ?)
+        INSERT INTO Recommendations (file_name, language, vulnerability, recommended) VALUES (?, ?, ?, ?)
         """, (file_name, language, vulnerability, recommended))
     conn.commit()
     conn.close()
@@ -66,16 +64,12 @@ def update_stats():
     conn = sqlite3.connect("crypto_inventory.db")
     cursor = conn.cursor()
     cursor.execute("""
-        SELECT COUNT(DISTINCT file_name), 
-               COUNT(CASE WHEN recommended != 'No change needed' THEN 1 END) 
-        FROM Recommendations
-    """)
+        SELECT COUNT(DISTINCT file_name), COUNT(CASE WHEN recommended != 'No change needed' THEN 1 END) FROM Recommendations""")
     total_files, fixed_files = cursor.fetchone()
 
     cursor.execute("""
-        INSERT INTO Simulation_Stats (total_files, vulnerable_files, safe_replacements) 
-        VALUES (?, ?, ?)
-    """, (total_files, fixed_files, fixed_files))
+        INSERT INTO Simulation_Stats (total_files, vulnerable_files, safe_replacements) VALUES (?, ?, ?)
+        """, (total_files, fixed_files, fixed_files))
     conn.commit()
     conn.close()
 
@@ -114,10 +108,10 @@ def show_gui():
         cursor.execute("DELETE FROM Recommendations")
         analyze_findings()
         update_stats()
-        sheet.delete_rows(0, sheet.get_total_rows())
+        sheet.delete_rows(sheet.get_total_rows())
         cursor.execute("SELECT file_name, language, vulnerability, recommended FROM Recommendations")
-        for row in cursor.fetchall():
-            sheet.insert_row(row)
+        for sheet_row in cursor.fetchall():
+            sheet.insert_row(sheet_row)
 
     Button(root, text="Rescan & Update", command=refresh).pack()
     Button(root, text="Export CSV", command=export_to_csv).pack()
