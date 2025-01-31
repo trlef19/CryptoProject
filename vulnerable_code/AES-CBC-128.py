@@ -5,21 +5,20 @@ import binascii
 
 
 # Λειτουργία κρυπτογράφησης
-def aes_encrypt_cbc(the_key, plain):
+def encrypt(the_key, plain):
     # Δημιουργία τυχαίου IV (16 bytes)
     iv = get_random_bytes(AES.block_size)
     # Δημιουργία αντικειμένου κρυπτογράφησης AES σε CBC mode
     cipher = AES.new(the_key, AES.MODE_CBC, iv)
     # Padding του plaintext στα 16 bytes (block size του AES)
     padded_data = pad(plain.encode('utf-8'), AES.block_size)
-    # Κρυπτογράφηση του plaintext
     ciphertext = cipher.encrypt(padded_data)
     # Επιστροφή του IV και του ciphertext (σε hex string)
     return binascii.hexlify(iv + ciphertext).decode('utf-8')
 
 
 # Λειτουργία αποκρυπτογράφησης
-def aes_decrypt_cbc(the_key, ciphertext):
+def decrypt(the_key, ciphertext):
     # Μετατροπή του hex ciphertext σε bytes
     ciphertext_bytes = binascii.unhexlify(ciphertext)
     # Διαχωρισμός του IV και του ciphertext
@@ -39,9 +38,9 @@ plaintext = "Αυτό είναι το μυστικό μήνυμα."
 print("Αρχικό μήνυμα:", plaintext)
 
 # Κρυπτογράφηση
-encrypted = aes_encrypt_cbc(key, plaintext)
+encrypted = encrypt(key, plaintext)
 print("Κρυπτογραφημένο:", encrypted)
 
 # Αποκρυπτογράφηση
-decrypted = aes_decrypt_cbc(key, encrypted)
+decrypted = decrypt(key, encrypted)
 print("Αποκρυπτογραφημένο:", decrypted)

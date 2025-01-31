@@ -12,7 +12,6 @@ def aes_encrypt_cbc(the_key, plain):
     cipher = AES.new(the_key, AES.MODE_CBC, iv)
     # Padding του plaintext στα 24 bytes (block size του AES)
     padded_data = pad(plain.encode('utf-8'), AES.block_size)
-    # Κρυπτογράφηση του plaintext
     ciphertext = cipher.encrypt(padded_data)
     # Επιστροφή του IV και του ciphertext (σε hex string)
     return binascii.hexlify(iv + ciphertext).decode('utf-8')

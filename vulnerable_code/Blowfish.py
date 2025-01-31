@@ -46,10 +46,8 @@ def decrypt(encrypted_data, decryption_key):
 print("Παράδειγμα χρήσης Blowfish")
 key = generate_key()
 print(f"Κλειδί: {key.hex()}")
-
 plaintext = "Αυτό είναι ένα μυστικό μήνυμα"
 encrypted_text = encrypt(plaintext, key)
 print(f"Κρυπτογραφημένο: {encrypted_text}")
-
 decrypted_text = decrypt(encrypted_text, key)
 print(f"Αποκρυπτογραφημένο: {decrypted_text}")

@@ -40,11 +40,16 @@ vulnerability_patterns = {
         r'(?!.*?(16|24|128|192))', re.DOTALL), "Safe"),  # Αποκλείει αναφορές σε AES-128/192
 
     # RSA Key Sizes
-    "RSA-512": (re.compile(r'(int\s+keySize\s*=\s*512\s*;|KeyPairGenerator\s+.*?\.initialize\s*\(\s*512\s*\))', re.DOTALL),"High"),
-    "RSA-1024": (re.compile(r'(int\s+keySize\s*=\s*1024\s*;|KeyPairGenerator\s+.*?\.initialize\s*\(\s*1024\s*\))', re.DOTALL),"High"),
-    "RSA-2048": (re.compile(r'(int\s+keySize\s*=\s*2048\s*;|KeyPairGenerator\s+.*?\.initialize\s*\(\s*2048\s*\))', re.DOTALL),"Safe*"),
-    "RSA-3072": (re.compile(r'(int\s+keySize\s*=\s*3072\s*;|KeyPairGenerator\s+.*?\.initialize\s*\(\s*3072\s*\))', re.DOTALL),"Safe*"),
-    "RSA-4096": (re.compile(r'(int\s+keySize\s*=\s*4096\s*;|KeyPairGenerator\s+.*?\.initialize\s*\(\s*4096\s*\))', re.DOTALL),"Safe*"),
+    "RSA-512":(re.compile(r'(rsa_key_length\s*=\s*512\s*|generate_rsa_keys\(\s*512\s*\))', re.DOTALL), "High"),
+    ##"RSA-512": (re.compile(r'(int\s+keySize\s*=\s*512\s*;|KeyPairGenerator\s+.*?\.initialize\s*\(\s*512\s*\))', re.DOTALL),"High"),
+    "RSA-1024": (re.compile(r'(=\s*1024\s*|generate_rsa_keys\(\s*1024\s*\))', re.DOTALL), "Medium"),
+    "RSA-2048": (re.compile(r'(=\s*2048\s*|generate_rsa_keys\(\s*2048\s*\))', re.DOTALL), "Safe*"),
+    "RSA-3072": (re.compile(r'(=\s*3072\s*|generate_rsa_keys\(\s*3072\s*\))', re.DOTALL), "Safe*"),
+    "RSA-4096": (re.compile(r'(=\s*4096\s*|generate_rsa_keys\(\s*4096\s*\))', re.DOTALL), "Safe*"),
+    ##"RSA-1024": (re.compile(r'(int\s+keySize\s*=\s*1024\s*;|KeyPairGenerator\s+.*?\.initialize\s*\(\s*1024\s*\))', re.DOTALL),"High"),
+    ##"RSA-2048": (re.compile(r'(int\s+keySize\s*=\s*2048\s*;|KeyPairGenerator\s+.*?\.initialize\s*\(\s*2048\s*\))', re.DOTALL),"Safe*"),
+    ##"RSA-3072": (re.compile(r'(int\s+keySize\s*=\s*3072\s*;|KeyPairGenerator\s+.*?\.initialize\s*\(\s*3072\s*\))', re.DOTALL),"Safe*"),
+    #3"RSA-4096": (re.compile(r'(int\s+keySize\s*=\s*4096\s*;|KeyPairGenerator\s+.*?\.initialize\s*\(\s*4096\s*\))', re.DOTALL),"Safe*"),
 
     # Hash Functions
     "MD5": (re.compile(r'\bMD5\b'), "High"),
