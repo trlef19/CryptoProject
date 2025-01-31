@@ -79,7 +79,6 @@ def analyze_findings():
     conn = sqlite3.connect("crypto_inventory.db")
     cursor = conn.cursor()
     cursor.execute("DELETE FROM Recommendations")  # Clear previous results
-
     cursor.execute("SELECT file_name, language, vulnerability FROM Findings")
     for file_name, language, vulnerability in cursor.fetchall():
         recommended = replacement_map.get(vulnerability, "No change needed")

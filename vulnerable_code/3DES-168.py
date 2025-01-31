@@ -1,4 +1,4 @@
-from Cryptodome.Cipher import DES3
+from Cryptodome.Cipher import DES3, AES
 from Cryptodome.Random import get_random_bytes
 import base64
 
