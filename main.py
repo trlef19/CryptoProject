@@ -52,9 +52,9 @@ vulnerability_patterns = {
     #3"RSA-4096": (re.compile(r'(int\s+keySize\s*=\s*4096\s*;|KeyPairGenerator\s+.*?\.initialize\s*\(\s*4096\s*\))', re.DOTALL),"Safe*"),
 
     # Hash Functions
-    "MD5": (re.compile(r'\bMD5\b'), "High"),
-    "SHA-1": (re.compile(r'\bSHA-1\b'), "High"),
-    "SHA-256": (re.compile(r'\bSHA-256\b'), "Safe*"),
+    "MD5": (re.compile(r'hashlib\s*.md5'), "High"),
+    "SHA-1": (re.compile(r'hashlib\s*.sha1'), "High"),
+    "SHA-256": (re.compile(r'hashlib\s*.sha256'), "Safe*"),
 
     # Insecure Modes (ECB)
     "Blowfish-ECB (C)": (re.compile(r'\bBF_ecb_encrypt\b'), "High"),  # C OpenSSL ECB
