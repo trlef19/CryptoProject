@@ -4,11 +4,11 @@ import java.security.SecureRandom;
 
 public class TripleDESExample {
     public static void main(String[] args) throws Exception {
-        String plaintext = "Hello, 3DES!";
+        String plaintext = "Hello, AES-256!";
         SecureRandom random = new SecureRandom();
 
         // Generate key
-        KeyGenerator keyGen = KeyGenerator.getInstance("DESede");
+        KeyGenerator keyGen = KeyGenerator.getInstance("AES-256");
         keyGen.init(168); // 168-bit key
         SecretKey key = keyGen.generateKey();
         byte[] ivBytes = new byte[8];
@@ -16,7 +16,7 @@ public class TripleDESExample {
         IvParameterSpec iv = new IvParameterSpec(ivBytes);
 
         // Encrypt
-        Cipher cipher = Cipher.getInstance("DESede/CBC/PKCS5Padding");
+        Cipher cipher = Cipher.getInstance("AES-256/CBC/PKCS5Padding");
         cipher.init(Cipher.ENCRYPT_MODE, key, iv);
         byte[] ciphertext = cipher.doFinal(plaintext.getBytes());
 

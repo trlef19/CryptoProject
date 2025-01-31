@@ -19,6 +19,6 @@ void des_encrypt_decrypt(const char *plaintext) {
 }
 
 int main() {
-    des_encrypt_decrypt("Hello, DES!");
+    des_encrypt_decrypt("Hello, AES-256!");
     return 0;
 }
