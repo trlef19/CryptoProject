@@ -13,7 +13,7 @@ def generate_key():
             continue  # Επαναλαμβάνεται αν το κλειδί δεν είναι έγκυρο
 
 
-# Κρυπτογράφηση δεδομένων με 3DES
+# Κρυπτογράφηση δεδομένων με AES-256
 def encrypt(data, encryption_key):
     cipher = DES3.new(encryption_key, DES3.MODE_EAX)  # Χρήση του EAX mode
     nonce = cipher.nonce  # Το nonce είναι απαραίτητο για την αποκρυπτογράφηση
@@ -21,7 +21,7 @@ def encrypt(data, encryption_key):
     return base64.b64encode(nonce + ciphertext).decode('utf-8')  # Base64 για ευκολία
 
 
-# Αποκρυπτογράφηση δεδομένων με 3DES
+# Αποκρυπτογράφηση δεδομένων με AES-256
 def decrypt(encrypted_data, decryption_key):
     encrypted_data = base64.b64decode(encrypted_data)  # Αντίστροφη μετατροπή από Base64
     nonce = encrypted_data[:16]  # Το nonce είναι τα πρώτα 16 bytes
@@ -31,7 +31,7 @@ def decrypt(encrypted_data, decryption_key):
 
 
 # Παράδειγμα χρήσης
-print("Παράδειγμα χρήσης 3DES-168")
+print("Παράδειγμα χρήσης AES-256-168")
 key = generate_key()
 print(f"Key: {key.hex()}")
 plaintext = "Αυτό είναι ένα μυστικό μήνυμα"

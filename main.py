@@ -41,15 +41,10 @@ vulnerability_patterns = {
 
     # RSA
     "RSA-512":(re.compile(r'(=\s*512\s*|generate_rsa_keys\(\s*512\s*\))', re.DOTALL), "High"),
-    ##"RSA-512": (re.compile(r'(int\s+keySize\s*=\s*512\s*;|KeyPairGenerator\s+.*?\.initialize\s*\(\s*512\s*\))', re.DOTALL),"High"),
     "RSA-1024": (re.compile(r'(=\s*1024\s*|generate_rsa_keys\(\s*1024\s*\))', re.DOTALL), "Medium"),
     "RSA-2048": (re.compile(r'(=\s*2048\s*|generate_rsa_keys\(\s*2048\s*\))', re.DOTALL), "Safe*"),
     "RSA-3072": (re.compile(r'(=\s*3072\s*|generate_rsa_keys\(\s*3072\s*\))', re.DOTALL), "Safe*"),
     "RSA-4096": (re.compile(r'(=\s*4096\s*|generate_rsa_keys\(\s*4096\s*\))', re.DOTALL), "Safe*"),
-    ##"RSA-1024": (re.compile(r'(int\s+keySize\s*=\s*1024\s*;|KeyPairGenerator\s+.*?\.initialize\s*\(\s*1024\s*\))', re.DOTALL),"High"),
-    ##"RSA-2048": (re.compile(r'(int\s+keySize\s*=\s*2048\s*;|KeyPairGenerator\s+.*?\.initialize\s*\(\s*2048\s*\))', re.DOTALL),"Safe*"),
-    ##"RSA-3072": (re.compile(r'(int\s+keySize\s*=\s*3072\s*;|KeyPairGenerator\s+.*?\.initialize\s*\(\s*3072\s*\))', re.DOTALL),"Safe*"),
-    #3"RSA-4096": (re.compile(r'(int\s+keySize\s*=\s*4096\s*;|KeyPairGenerator\s+.*?\.initialize\s*\(\s*4096\s*\))', re.DOTALL),"Safe*"),
 
     # Hash Functions
     "MD5": (re.compile(r'hashlib\s*.md5'), "High"),
@@ -136,9 +131,6 @@ def show_gui():
             ["Files scanned:", cursor.execute("""SELECT COUNT(DISTINCT file_name) FROM Findings""").fetchone()[0]])
         sheet.insert_row(["Vulnerable files found:", cursor.execute(
             """SELECT COUNT(DISTINCT file_name) FROM Findings WHERE severity == 'High' OR severity == 'Medium'""").fetchone()[0]])
-        sheet.insert_row(["Java files:", cursor.execute("""SELECT COUNT(DISTINCT file_name) FROM Findings WHERE language == 'java'""").fetchone()[0]])
-        sheet.insert_row(["Python files:", cursor.execute("""SELECT COUNT(DISTINCT file_name) FROM Findings WHERE language == 'py'""").fetchone()[0]])
-        sheet.insert_row(["C files:", cursor.execute("""SELECT COUNT(DISTINCT file_name) FROM Findings WHERE language == 'c'""").fetchone()[0]])
         sheet.pack(expand=True, fill="both", side="left")
     populate_sheet()
 
