@@ -23,10 +23,14 @@ regex_patterns = {
     "3DES (168-bit)": re.compile(r'\b(DESede|3DES)\b'),
     "Blowfish (64-bit block)": re.compile(r'\bBlowfish\b'),
     "AES-ECB": re.compile(r'AES.*?ECB'),
-    "RSA-512": re.compile(r'KeyPairGenerator.*?initialize\(\s*512\s*\)'),
-    "RSA-1024": re.compile(r'KeyPairGenerator.*?initialize\(\s*1024\s*\)'),
-    "MD5": re.compile(r'\bMD5\b'),
-    "SHA-1": re.compile(r'\bSHA-1\b')
+    "RSA-512":(re.compile(r'(=\s*512\s*|generate_rsa_keys\(\s*512\s*\))', re.DOTALL)),
+    "RSA-1024": (re.compile(r'(=\s*1024\s*|generate_rsa_keys\(\s*1024\s*\))', re.DOTALL)),
+    ##"RSA-512": re.compile(r'KeyPairGenerator.*?initialize\(\s*512\s*\)'),
+    ##"RSA-1024": re.compile(r'KeyPairGenerator.*?initialize\(\s*1024\s*\)'),
+    ##"MD5": re.compile(r'\bMD5\b'),
+    ##"SHA-1": re.compile(r'\bSHA-1\b')
+    "MD5": (re.compile(r'hashlib\s*.md5'), "High"),
+    "SHA-1": (re.compile(r'hashlib\s*.sha1'), "High"),
 }
 
 

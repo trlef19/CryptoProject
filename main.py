@@ -39,8 +39,8 @@ vulnerability_patterns = {
         r'AES.*?MODE_CBC.*?(\b32\b|\b256\b|key\s*=\s*(?:b[\'\"][^\'\"{32}][\'\"]]|os\.urandom\(32\)))'
         r'(?!.*?(16|24|128|192))', re.DOTALL), "Safe"),  # Αποκλείει αναφορές σε AES-128/192
 
-    # RSA Key Sizes
-    "RSA-512":(re.compile(r'(rsa_key_length\s*=\s*512\s*|generate_rsa_keys\(\s*512\s*\))', re.DOTALL), "High"),
+    # RSA
+    "RSA-512":(re.compile(r'(=\s*512\s*|generate_rsa_keys\(\s*512\s*\))', re.DOTALL), "High"),
     ##"RSA-512": (re.compile(r'(int\s+keySize\s*=\s*512\s*;|KeyPairGenerator\s+.*?\.initialize\s*\(\s*512\s*\))', re.DOTALL),"High"),
     "RSA-1024": (re.compile(r'(=\s*1024\s*|generate_rsa_keys\(\s*1024\s*\))', re.DOTALL), "Medium"),
     "RSA-2048": (re.compile(r'(=\s*2048\s*|generate_rsa_keys\(\s*2048\s*\))', re.DOTALL), "Safe*"),
