@@ -1,9 +1,11 @@
-import os
-import sqlite3
 import csv
-import re
-from tkinter import Tk, Button, Label
+from tkinter import Tk, Button, Label, Frame
 from tksheet import Sheet
+import os
+import subprocess
+import shutil
+import sqlite3
+import re
 
 # Suggested secure replacements (No PQC, only classical secure alternatives)
 replacement_map = {
@@ -23,12 +25,8 @@ regex_patterns = {
     "3DES (168-bit)": re.compile(r'\b(DESede|3DES)\b'),
     "Blowfish (64-bit block)": re.compile(r'\bBlowfish\b'),
     "AES-ECB": re.compile(r'AES.*?ECB'),
-    "RSA-512":(re.compile(r'(=\s*512\s*|generate_rsa_keys\(\s*512\s*\))', re.DOTALL)),
-    "RSA-1024": (re.compile(r'(=\s*1024\s*|generate_rsa_keys\(\s*1024\s*\))', re.DOTALL)),
-    ##"RSA-512": re.compile(r'KeyPairGenerator.*?initialize\(\s*512\s*\)'),
-    ##"RSA-1024": re.compile(r'KeyPairGenerator.*?initialize\(\s*1024\s*\)'),
-    ##"MD5": re.compile(r'\bMD5\b'),
-    ##"SHA-1": re.compile(r'\bSHA-1\b')
+    "RSA-512": re.compile(r'(=\s*512\s*|generate_rsa_keys\(\s*512\s*\))', re.DOTALL),
+    "RSA-1024": re.compile(r'(=\s*1024\s*|generate_rsa_keys\(\s*1024\s*\))', re.DOTALL),
     "MD5": (re.compile(r'hashlib\s*.md5'), "High"),
     "SHA-1": (re.compile(r'hashlib\s*.sha1'), "High"),
 }
@@ -49,6 +47,31 @@ def setup_database():
     """)
     conn.commit()
     conn.close()
+
+
+def backup_all_files():
+    """Backup all files from the vulnerable_code directory to backup_code before any modifications."""
+    source_folder = "vulnerable_code"
+    backup_folder = "backup_code"
+
+    os.makedirs(backup_folder, exist_ok=True)
+
+    for file_name in os.listdir(source_folder):
+        source_file = os.path.join(source_folder, file_name)
+        backup_file = os.path.join(backup_folder, file_name)
+
+        # Ensure unique backup file name
+        if os.path.exists(backup_file):
+            base, ext = os.path.splitext(backup_file)
+            counter = 1
+            while os.path.exists(f"{base}_{counter}{ext}"):
+                counter += 1
+            backup_file = f"{base}_{counter}{ext}"
+        else:
+            print(f"Backed up: {source_file} -> {backup_file} Failed")
+
+        shutil.copy2(source_file, backup_file)
+    print("All files backed up.")
 
 
 def analyze_findings():
@@ -74,34 +97,37 @@ def update_code():
     cursor = conn.cursor()
     cursor.execute("SELECT file_name, vulnerability FROM Recommendations WHERE recommended != 'No change needed'")
 
+    manual_changes_folder = "manual_changes"
+    os.makedirs(manual_changes_folder, exist_ok=True)
+
     for file_name, vulnerability in cursor.fetchall():
         source_file = os.path.join("vulnerable_code", file_name)
-        backup_folder = "backup_code"
-        os.makedirs(backup_folder, exist_ok=True)  # Ensure backup directory exists
-
-        # Generate unique backup file name
-        backup_file = os.path.join(backup_folder, file_name)
-        if os.path.exists(backup_file):
-            base, ext = os.path.splitext(backup_file)
-            counter = 1
-            while os.path.exists(f"{base}_{counter}{ext}"):
-                counter += 1
-            backup_file = f"{base}_{counter}{ext}"
 
         if vulnerability in regex_patterns:
             pattern = regex_patterns[vulnerability]
             replacement = replacement_map[vulnerability]
+
             try:
                 with open(source_file, "r", encoding="utf-8", errors="ignore") as f:
                     content = f.read()
                 new_content = pattern.sub(replacement, content)
+
                 if content != new_content:
-                    os.rename(source_file, backup_file)  # Move original file to backup folder
                     with open(source_file, "w", encoding="utf-8") as f:
                         f.write(new_content)
-                    print(f"Updated {source_file} (Backup saved as {backup_file})")
+                    print(f"Updated {source_file}")
             except Exception as e:
                 print(f"Error updating {source_file}: {e}")
+
+        try:
+            result = subprocess.run(["python", source_file], capture_output=True, text=True, timeout=10)
+            if result.returncode != 0:
+                print(f"Error detected in {source_file}, moving to manual_changes.")
+                shutil.move(source_file, os.path.join(manual_changes_folder, file_name))
+        except Exception as e:
+            print(f"Error running {source_file}: {e}")
+            shutil.move(source_file, os.path.join(manual_changes_folder, file_name))
+
     conn.close()
 
 
@@ -125,8 +151,10 @@ def show_gui():
 
     root = Tk()
     root.title("Crypto Agility Simulator")
+    root.geometry("1000x600")
 
     Label(root, text="Suggested Crypto Upgrades:").pack()
+
     sheet = Sheet(root, headers=["File Name", "Language", "Vulnerability", "Recommended Upgrade"],
                   auto_resize_columns=True)
     sheet.pack(expand=True, fill="both")
@@ -136,17 +164,21 @@ def show_gui():
         sheet.insert_row(row)
 
     def refresh():
-        #cursor.execute("DELETE FROM Recommendations")
         analyze_findings()
         sheet.reset(table=True, header=False)
         cursor.execute("SELECT file_name, language, vulnerability, recommended FROM Recommendations")
         for sheet_row in cursor.fetchall():
             sheet.insert_row(sheet_row)
 
-    Button(root, text="Rescan & Update", command=refresh).pack()
-    Button(root, text="Fix Vulnerabilities", command=update_code).pack()
-    Button(root, text="Export to CSV", command=export_to_csv).pack()
-    Button(root, text="Exit", command=root.quit).pack()
+    # Create a frame to hold the buttons in a single row
+    button_frame = Frame(root)
+    button_frame.pack(pady=5)
+
+    Button(button_frame, text="Rescan & Update", command=refresh).pack(side="left", padx=5)
+    Button(button_frame, text="Fix Vulnerabilities", command=update_code).pack(side="left", padx=5)
+    Button(button_frame, text="Export to CSV", command=export_to_csv).pack(side="left", padx=5)
+    Button(button_frame, text="Exit", command=root.quit).pack(side="left", padx=5)
+
     root.protocol("WM_DELETE_WINDOW", root.quit)
     root.mainloop()
     conn.close()
@@ -154,6 +186,7 @@ def show_gui():
 
 def main():
     setup_database()
+    backup_all_files()  # Backup all files before modifications
     analyze_findings()
     show_gui()
 
