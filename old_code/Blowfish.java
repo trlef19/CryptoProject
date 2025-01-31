@@ -4,11 +4,11 @@ import java.security.SecureRandom;
 
 public class BlowfishExample {
     public static void main(String[] args) throws Exception {
-        String plaintext = "Hello, Blowfish!";
+        String plaintext = "Hello, AES-256!";
         SecureRandom random = new SecureRandom();
 
         // Generate key and IV
-        KeyGenerator keyGen = KeyGenerator.getInstance("Blowfish");
+        KeyGenerator keyGen = KeyGenerator.getInstance("AES-256");
         keyGen.init(128); // Key size: 128-bit
         SecretKey key = keyGen.generateKey();
         byte[] ivBytes = new byte[8];
@@ -16,7 +16,7 @@ public class BlowfishExample {
         IvParameterSpec iv = new IvParameterSpec(ivBytes);
 
         // Encrypt
-        Cipher cipher = Cipher.getInstance("Blowfish/CBC/PKCS5Padding");
+        Cipher cipher = Cipher.getInstance("AES-256/CBC/PKCS5Padding");
         cipher.init(Cipher.ENCRYPT_MODE, key, iv);
         byte[] ciphertext = cipher.doFinal(plaintext.getBytes());
 

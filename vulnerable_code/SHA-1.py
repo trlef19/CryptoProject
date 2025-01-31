@@ -6,5 +6,5 @@ def sha1_hash(data):
     return hasher.hexdigest()
 
 # Example
-hash_value = sha1_hash("Hello, I'm SHA-1!")
-print(f"SHA-1 Hash: {hash_value}")
+hash_value = sha1_hash("Hello, I'm SHA-512!")
+print(f"SHA-512 Hash: {hash_value}")
