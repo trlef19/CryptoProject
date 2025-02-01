@@ -28,17 +28,14 @@ def decrypt_rsa(encrypted_data, private):
     return decrypted_data.decode("utf-8")
 
 
-# Επιλογή μεγέθους κλειδιού
-key_bit_length = 1024
-
 # Δημιουργία ζεύγους κλειδιών
 try:
-    private_key, public_key = generate_rsa_keys(key_bit_length)
+    private_key, public_key = generate_rsa_keys(1024)
 except ValueError as e:
     print(f" Σφάλμα: {e}")
     exit()
 
-print(f"RSA-{key_bit_length}\n")
+print(f"RSA-{1024}\n")
 print(f"{public_key.decode()}\n")
 print(f"{private_key.decode()}\n")
 
