@@ -1,5 +1,4 @@
 import csv
-import traceback
 from tkinter import Tk, Button, Label, Frame
 from tksheet import Sheet
 import os.path
@@ -42,7 +41,7 @@ regex_patterns = {
 
 
 def setup_database():
-    """Ensure the simulator database is set up."""
+    """Ensure the simulator database setup."""
     conn = sqlite3.connect("crypto_inventory.db")
     cursor = conn.cursor()
     cursor.execute("""
@@ -59,12 +58,10 @@ def setup_database():
 
 
 def move_files_to_new_folder():
-    """Backup all files from the vulnerable_code directory to backup_code before any modifications."""
+    """Backup all files in the vulnerable_code folder to a new folder."""
     source_folder = "vulnerable_code"
     code_for_review_folder = "code_for_review"
-
     os.makedirs(code_for_review_folder, exist_ok=True)
-
     for file_name in os.listdir(source_folder):
         source_file = os.path.join(source_folder, file_name)
         code_for_review_file = os.path.join(code_for_review_folder, file_name)
@@ -79,7 +76,7 @@ def move_files_to_new_folder():
 
 
 def analyze_findings():
-    """Analyze findings from the Part 2 database and suggest replacements."""
+    """Analyze findings from Part 2 database and suggest replacements."""
     conn = sqlite3.connect("crypto_inventory.db")
     cursor = conn.cursor()
     cursor.execute("DELETE FROM Recommendations")  # Clear previous results
@@ -100,10 +97,8 @@ def update_code():
     conn = sqlite3.connect("crypto_inventory.db")
     cursor = conn.cursor()
     cursor.execute("SELECT file_name, vulnerability FROM Recommendations WHERE recommended != 'No change needed'")
-
     manual_changes_folder = "manual_changes"
     os.makedirs(manual_changes_folder, exist_ok=True)
-
     for file_name, vulnerability in cursor.fetchall():
         source_file = os.path.join("code_for_review", file_name)
         if not os.path.exists(source_file):
@@ -117,19 +112,16 @@ def update_code():
                 print(f"Replacement regex not found for {vulnerability}. Skipping...")
             else:
                 print("The replacement is", replacement)
-
             try:
                 with open(source_file, "r", encoding="utf-8", errors="ignore") as f:
                     content = f.read()
                 new_content = pattern.sub(replacement, content)
-
                 if content != new_content:
                     with open(source_file, "w", encoding="utf-8") as f:
                         f.write(new_content)
                     print(f"Updated {source_file}")
             except Exception as e:
                 print(f"Error updating {source_file}: {e}")
-                #traceback.print_tb(e.__traceback__)
                 print(e.__traceback__)
 
         try:
@@ -140,7 +132,6 @@ def update_code():
         except Exception as e:
             print(f"Error running {source_file}: {e}")
             shutil.copy(source_file, os.path.join(manual_changes_folder, file_name))
-
     print("\nThe file update procedure has been completed.")
     conn.close()
 
@@ -162,21 +153,15 @@ def show_gui():
     """Display the Crypto Agility Simulator GUI."""
     conn = sqlite3.connect("crypto_inventory.db")
     cursor = conn.cursor()
-
     root = Tk()
     root.title("Crypto Agility Simulator")
     root.geometry("1000x600")
-
     Label(root, text="Suggested Crypto Upgrades:").pack()
-
-    sheet = Sheet(root, headers=["File Name", "Language", "Vulnerability", "Recommended Upgrade"],
-                  auto_resize_columns=True)
+    sheet = Sheet(root, headers=["File Name", "Language", "Vulnerability", "Recommended Upgrade"], auto_resize_columns=True)
     sheet.pack(expand=True, fill="both")
-
     cursor.execute("SELECT file_name, language, vulnerability, recommended FROM Recommendations")
     for row in cursor.fetchall():
         sheet.insert_row(row)
-
     def refresh():
         analyze_findings()
         sheet.reset(table=True, header=False)
@@ -184,15 +169,13 @@ def show_gui():
         for sheet_row in cursor.fetchall():
             sheet.insert_row(sheet_row)
 
-    # Create a frame to hold the buttons in a single row
+    # Create a frame to hold the buttons in a single row.
     button_frame = Frame(root)
     button_frame.pack(pady=5)
-
     Button(button_frame, text="Rescan & Update", command=refresh).pack(side="left", padx=5)
     Button(button_frame, text="Fix Vulnerabilities", command=update_code).pack(side="left", padx=5)
     Button(button_frame, text="Export to CSV", command=export_to_csv).pack(side="left", padx=5)
     Button(button_frame, text="Exit", command=root.quit).pack(side="left", padx=5)
-
     root.protocol("WM_DELETE_WINDOW", root.quit)
     root.mainloop()
     conn.close()
