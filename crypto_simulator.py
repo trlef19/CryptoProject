@@ -20,13 +20,22 @@ replacement_map = {
     "SHA-1": "SHA-512"
 }
 
+replacement_function_map = {
+    "RSA (512-bit)": "generate_rsa_keys(2048)",
+    "RSA (1024-bit)": "generate_rsa_keys(3072)",
+    "AES-ECB": "AES.new(the_key, AES.MODE_GCM)",
+    "AES-CBC (128-bit)": "AES.MODE_GCM",
+    "MD5": "hashlib.sha256",
+    "SHA-1": "hashlib.sha512"
+}
+
 regex_patterns = {
     "DES (56-bit)": re.compile(r'\bDES\b(?!ede)'),
     "3DES (168-bit)": re.compile(r'\b(DESede|3DES)\b'),
     "Blowfish (64-bit block)": re.compile(r'\bBlowfish\b'),
-    "AES-ECB": re.compile(r'AES.*?ECB'),
-    "RSA-512": re.compile(r'(=\s*512\s*|generate_rsa_keys\(\s*512\s*\))'),
-    "RSA-1024": re.compile(r'(=\s*1024\s*|generate_rsa_keys\(\s*1024\s*\))'),
+    "AES-ECB": re.compile(r'AES\.new\([^\)]*\s*,\s*AES\.MODE_ECB\)'),
+    "RSA-512": re.compile(r'generate_rsa_keys\(512\)'),
+    "RSA-1024": re.compile(r'generate_rsa_keys\(1024\)'),
     "MD5": re.compile(r'hashlib\s*.md5'),
     "SHA-1": re.compile(r'hashlib\s*.sha1'),
 }
@@ -67,8 +76,6 @@ def backup_all_files():
             while os.path.exists(f"{base}_{counter}{ext}"):
                 counter += 1
             backup_file = f"{base}_{counter}{ext}"
-        else:
-            print(f"Backed up: {source_file} -> {backup_file} Failed")
 
         shutil.copy2(source_file, backup_file)
     print("All files backed up.")
@@ -104,7 +111,8 @@ def update_code():
 
         if vulnerability in regex_patterns:
             pattern = regex_patterns[vulnerability]
-            replacement = replacement_map[vulnerability]
+            replacement = replacement_function_map.get(vulnerability)
+            print("replacement", replacement)
 
             try:
                 with open(source_file, "r", encoding="utf-8", errors="ignore") as f:
