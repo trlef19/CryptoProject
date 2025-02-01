@@ -57,26 +57,23 @@ def setup_database():
     conn.close()
 
 
-def backup_all_files():
+def move_files_to_new_folder():
     """Backup all files from the vulnerable_code directory to backup_code before any modifications."""
     source_folder = "vulnerable_code"
-    backup_folder = "backup_code"
+    code_for_review_folder = "code_for_review"
 
-    os.makedirs(backup_folder, exist_ok=True)
+    os.makedirs(code_for_review_folder, exist_ok=True)
 
     for file_name in os.listdir(source_folder):
         source_file = os.path.join(source_folder, file_name)
-        backup_file = os.path.join(backup_folder, file_name)
+        code_for_review_file = os.path.join(code_for_review_folder, file_name)
 
         # Ensure unique backup file name
-        if os.path.exists(backup_file):
-            base, ext = os.path.splitext(backup_file)
-            counter = 1
-            while os.path.exists(f"{base}_{counter}{ext}"):
-                counter += 1
-            backup_file = f"{base}_{counter}{ext}"
+        if os.path.exists(code_for_review_file):
+            base, ext = os.path.splitext(code_for_review_file)
+            code_for_review_file = f"{base}{ext}"
 
-        shutil.copy2(source_file, backup_file)
+        shutil.copy2(source_file, code_for_review_file)
     print("All files backed up.")
 
 
@@ -98,6 +95,7 @@ def analyze_findings():
 
 def update_code():
     """Automatically replace insecure cryptographic methods in source code files."""
+    move_files_to_new_folder()
     conn = sqlite3.connect("crypto_inventory.db")
     cursor = conn.cursor()
     cursor.execute("SELECT file_name, vulnerability FROM Recommendations WHERE recommended != 'No change needed'")
@@ -106,7 +104,7 @@ def update_code():
     os.makedirs(manual_changes_folder, exist_ok=True)
 
     for file_name, vulnerability in cursor.fetchall():
-        source_file = os.path.join("vulnerable_code", file_name)
+        source_file = os.path.join("code_for_review", file_name)
 
         if vulnerability in regex_patterns:
             pattern = regex_patterns[vulnerability]
@@ -193,7 +191,7 @@ def show_gui():
 
 def main():
     setup_database()
-    backup_all_files()  # Backup all files before modifications
+    move_files_to_new_folder()
     analyze_findings()
     show_gui()
 
