@@ -5,7 +5,7 @@ import binascii
 
 # Λειτουργία κρυπτογράφησης
 def aes_encrypt_ecb(the_key, plain):
-    # Δημιουργία αντικειμένου κρυπτογράφησης AES-GCM mode
+    # Δημιουργία αντικειμένου κρυπτογράφησης
     cipher = AES.new(the_key, AES.MODE_ECB)
     # Padding του plaintext στα 16 bytes (block size του AES)
     padded_data = pad(plain.encode('utf-8'), AES.block_size)
@@ -18,7 +18,7 @@ def aes_encrypt_ecb(the_key, plain):
 def aes_decrypt_ecb(the_key, ciphertext):
     # Μετατροπή του hex ciphertext σε bytes
     ciphertext_bytes = binascii.unhexlify(ciphertext)
-    # Δημιουργία αντικειμένου αποκρυπτογράφησης AES-GCM mode
+    # Δημιουργία αντικειμένου αποκρυπτογράφησης
     cipher = AES.new(the_key, AES.MODE_ECB)
     # Αποκρυπτογράφηση και αφαίρεση του padding
     decrypted_data = unpad(cipher.decrypt(ciphertext_bytes), AES.block_size)
