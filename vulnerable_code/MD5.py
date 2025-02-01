@@ -1,7 +1,7 @@
 import hashlib
 
 def md5_hash(data):
-    hasher = hashlib.sha256()
+    hasher = hashlib.md5()
     hasher.update(data.encode())
     return hasher.hexdigest()
 
