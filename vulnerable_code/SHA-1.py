@@ -1,7 +1,7 @@
 import hashlib
 
 def sha1_hash(data):
-    hasher = hashlib.sha512()
+    hasher = hashlib.sha1()
     hasher.update(data.encode())
     return hasher.hexdigest()
 
