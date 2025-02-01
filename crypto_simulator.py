@@ -130,7 +130,6 @@ def update_code():
                     print(f"Updated {source_file}")
             except Exception as e:
                 print(f"Error updating {source_file}: {e}")
-                #print(e.__traceback__)
 
         try:
             result = subprocess.run(["python", source_file], capture_output=True, text=False, timeout=10)
@@ -183,6 +182,8 @@ def show_gui():
     Button(button_frame, text="Rescan & Update", command=refresh).pack(side="left", padx=5)
     Button(button_frame, text="Fix Vulnerabilities", command=update_code).pack(side="left", padx=5)
     Button(button_frame, text="Export to CSV", command=export_to_csv).pack(side="left", padx=5)
+    #TODO Add a button to open the report.pdf file
+    #Button(button_frame, text="Help", command=open("report.pdf")).pack(side="left", padx=5)
     Button(button_frame, text="Exit", command=root.quit).pack(side="left", padx=5)
     root.protocol("WM_DELETE_WINDOW", root.quit)
     root.mainloop()
