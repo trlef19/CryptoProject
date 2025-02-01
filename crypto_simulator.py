@@ -13,7 +13,6 @@ replacement_map = {
     "3DES (168-bit)": "AES-256",
     "Blowfish (64-bit block)": "AES-256",
     "AES-ECB": "AES-GCM",
-    "AES-CBC (128-bit)": "AES-GCM (256-bit)",
     "RSA-512": "RSA-3072",
     "RSA-1024": "RSA-4096",
     "MD5": "SHA-256",
@@ -24,7 +23,6 @@ replacement_function_map = {
     "RSA (512-bit)": "generate_rsa_keys(2048)",
     "RSA (1024-bit)": "generate_rsa_keys(3072)",
     "AES-ECB": "AES.new(the_key, AES.MODE_GCM)",
-    "AES-CBC (128-bit)": "AES.MODE_GCM",
     "MD5": "hashlib.sha256",
     "SHA-1": "hashlib.sha512"
 }
@@ -33,7 +31,7 @@ regex_patterns = {
     "DES (56-bit)": re.compile(r'\bDES\b(?!ede)'),
     "3DES (168-bit)": re.compile(r'\b(DESede|3DES)\b'),
     "Blowfish (64-bit block)": re.compile(r'\bBlowfish\b'),
-    "AES-ECB": re.compile(r'AES\.new\([^\)]*\s*,\s*AES\.MODE_ECB\)'),
+    "AES-ECB": re.compile(r'AES\.new\([^)]*\s*,\s*AES\.MODE_ECB\)'),
     "RSA-512": re.compile(r'generate_rsa_keys\(512\)'),
     "RSA-1024": re.compile(r'generate_rsa_keys\(1024\)'),
     "MD5": re.compile(r'hashlib\s*.md5'),
