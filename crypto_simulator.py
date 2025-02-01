@@ -7,6 +7,7 @@ import subprocess
 import shutil
 import sqlite3
 import re
+from tkinter import messagebox
 
 # Suggested secure replacements (No PQC, only classical secure alternatives)
 replacement_map = {
@@ -190,6 +191,14 @@ def show_gui():
         for sheet_row in cursor.fetchall():
             sheet.insert_row(sheet_row)
 
+    def open_file():
+        file_path = "report_458.docx"  # Adjust the path if needed
+
+        if os.path.exists(file_path):
+            os.startfile(file_path)  # Open the file
+        else:
+            messagebox.showerror("Error", f"File not found:\n{file_path}")  # Show error message
+
     # Create a frame to hold the buttons in a single row.
     button_frame = Frame(root)
     button_frame.pack(pady=5)
@@ -197,7 +206,7 @@ def show_gui():
     Button(button_frame, text="Fix Vulnerabilities", command=update_code).pack(side="left", padx=5)
     Button(button_frame, text="Export to CSV", command=export_to_csv).pack(side="left", padx=5)
     #TODO Add a button to open the report.pdf file
-    #Button(button_frame, text="Help", command=open("report.pdf")).pack(side="left", padx=5)
+    Button(button_frame, text="Help", command=open_file).pack(side="left", padx=5)
     Button(button_frame, text="Exit", command=root.quit).pack(side="left", padx=5)
     root.protocol("WM_DELETE_WINDOW", root.quit)
     root.mainloop()
