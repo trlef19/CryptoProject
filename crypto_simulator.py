@@ -11,7 +11,7 @@ from tkinter import messagebox
 
 root = Tk()
 root.title("Crypto Agility Simulator")
-root.geometry("1000x600")
+root.geometry("1000x650")
 stats_frame = Frame(root)
 
 
