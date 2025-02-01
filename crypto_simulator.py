@@ -141,8 +141,9 @@ def update_code():
             shutil.copy(source_file, os.path.join(manual_changes_folder, file_name))
     print("\nThe file update procedure has been completed.")
 
-    print("\nNumber of files that need manual review:", len(os.listdir(manual_changes_folder)))
-    print("\nNumber of files that have been updated:", len(os.listdir("code_for_review")) - len(os.listdir(manual_changes_folder)))
+    print("\nNumber of files:", len(os.listdir("code_for_review")))
+    print("Number of files that need manual review:", len(os.listdir(manual_changes_folder)))
+    print("Number of files that have been updated:", len(os.listdir("code_for_review")) - len(os.listdir(manual_changes_folder)))
     conn.close()
 
 
