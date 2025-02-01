@@ -105,7 +105,6 @@ def update_code():
     conn = sqlite3.connect("crypto_inventory.db")
     cursor = conn.cursor()
     cursor.execute("SELECT file_name, vulnerability FROM Recommendations WHERE recommended != 'No change needed'")
-    manual_changes_folder = "manual_changes"
     os.makedirs(manual_changes_folder, exist_ok=True)
     for file_name, vulnerability in cursor.fetchall():
         source_file = os.path.join("code_for_review", file_name)
@@ -141,6 +140,9 @@ def update_code():
             print(f"Error running {source_file}: {e}")
             shutil.copy(source_file, os.path.join(manual_changes_folder, file_name))
     print("\nThe file update procedure has been completed.")
+
+    print("\nNumber of files that need manual review:", len(os.listdir(manual_changes_folder)))
+    print("\nNumber of files that have been updated:", len(os.listdir("code_for_review")) - len(os.listdir(manual_changes_folder)))
     conn.close()
 
 
@@ -171,6 +173,17 @@ def show_gui():
     for row in cursor.fetchall():
         sheet.insert_row(row)
     def refresh():
+        # delete all files in manual_changes folder and code_for_review folder
+        manual_changes_folder = "manual_changes"
+        if os.path.exists(manual_changes_folder):
+            for file_name in os.listdir(manual_changes_folder):
+                os.remove(os.path.join(manual_changes_folder, file_name))
+
+        code_for_review_folder = "code_for_review"
+        for file_name in os.listdir(code_for_review_folder):
+            source_file = os.path.join(code_for_review_folder, file_name)
+            shutil.copy2(source_file, os.path.join("vulnerable_code", file_name))
+
         analyze_findings()
         sheet.reset(table=True, header=False)
         cursor.execute("SELECT file_name, language, vulnerability, recommended FROM Recommendations")
