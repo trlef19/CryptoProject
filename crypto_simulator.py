@@ -2,6 +2,7 @@ import csv
 import traceback
 from tkinter import Tk, Button, Label, Frame
 from tksheet import Sheet
+import os.path
 import os
 import subprocess
 import shutil
@@ -105,6 +106,9 @@ def update_code():
 
     for file_name, vulnerability in cursor.fetchall():
         source_file = os.path.join("code_for_review", file_name)
+        if not os.path.exists(source_file):
+            print(f"File {source_file} not found. Continuing to next file...\n")
+            continue
 
         if vulnerability in regex_patterns:
             pattern = regex_patterns[vulnerability]
@@ -133,7 +137,7 @@ def update_code():
             print(f"Error running {source_file}: {e}")
             shutil.copy(source_file, os.path.join(manual_changes_folder, file_name))
 
-        print("\nThe file update procedure has been completed.")
+    print("\nThe file update procedure has been completed.")
     conn.close()
 
 
