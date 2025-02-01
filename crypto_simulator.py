@@ -9,6 +9,12 @@ import sqlite3
 import re
 from tkinter import messagebox
 
+root = Tk()
+root.title("Crypto Agility Simulator")
+root.geometry("1000x600")
+stats_frame = Frame(root)
+
+
 # Suggested secure replacements (No PQC, only classical secure alternatives)
 replacement_map = {
     "DES (56-bit)": "AES-256",
@@ -44,23 +50,6 @@ regex_patterns = {
 }
 
 
-def setup_database():
-    """Ensure the simulator database setup."""
-    conn = sqlite3.connect("crypto_inventory.db")
-    cursor = conn.cursor()
-    cursor.execute("""
-    CREATE TABLE IF NOT EXISTS Recommendations (
-        id INTEGER PRIMARY KEY,
-        file_name TEXT,
-        language TEXT,
-        vulnerability TEXT,
-        recommended TEXT
-    );
-    """)
-    conn.commit()
-    conn.close()
-
-
 def move_files_to_new_folder():
     """Backup all files in the vulnerable_code folder to a new folder."""
     source_folder = "vulnerable_code"
@@ -79,20 +68,56 @@ def move_files_to_new_folder():
     print("All files backed up.")
 
 
-def analyze_findings():
-    """Analyze findings from Part 2 database and suggest replacements."""
+def setup_database():
+    """Create the Recommendations table with an extra severity column if it does not exist."""
     conn = sqlite3.connect("crypto_inventory.db")
     cursor = conn.cursor()
-    cursor.execute("DELETE FROM Recommendations")  # Clear previous results
-    cursor.execute("SELECT file_name, language, vulnerability FROM Findings")
-    for file_name, language, vulnerability in cursor.fetchall():
-        recommended = replacement_map.get(vulnerability, "No change needed")
+
+    # Check if the 'severity' column exists
+    cursor.execute("PRAGMA table_info(Recommendations)")
+    columns = [column[1] for column in cursor.fetchall()]
+    if "severity" not in columns:
+        # Drop the existing Recommendations table if it doesn't have the severity column
+        cursor.execute("DROP TABLE IF EXISTS Recommendations")
+
+        # Recreate the Recommendations table with the severity column
         cursor.execute("""
-        INSERT INTO Recommendations (file_name, language, vulnerability, recommended)
-        VALUES (?, ?, ?, ?)
-        """, (file_name, language, vulnerability, recommended))
+            CREATE TABLE IF NOT EXISTS Recommendations (
+                id INTEGER PRIMARY KEY AUTOINCREMENT,
+                file_name TEXT,
+                language TEXT,
+                vulnerability TEXT,
+                severity TEXT,
+                recommended TEXT
+            )
+        """)
+
     conn.commit()
     conn.close()
+
+
+def analyze_findings():
+    """Analyze findings from the Findings table and suggest replacements, including severity."""
+    conn = sqlite3.connect("crypto_inventory.db")
+    cursor = conn.cursor()
+
+    # Clear previous results in the Recommendations table.
+    cursor.execute("DELETE FROM Recommendations")
+
+    # Retrieve file_name, language, vulnerability, and severity from Findings.
+    cursor.execute("SELECT file_name, language, vulnerability, severity FROM Findings")
+    for file_name, language, vulnerability, severity in cursor.fetchall():
+        # Get the replacement from the map
+        recommended = replacement_map.get(vulnerability, "No change needed")
+        # Insert the recommendation with the severity ranking
+        cursor.execute("""
+            INSERT INTO Recommendations (file_name, language, vulnerability, severity, recommended)
+            VALUES (?, ?, ?, ?, ?)
+        """, (file_name, language, vulnerability, severity, recommended))
+
+    conn.commit()
+    conn.close()
+
 
 """Automatically replace insecure cryptographic methods in source code files."""
 def update_code():
@@ -141,6 +166,18 @@ def update_code():
             shutil.copy(source_file, os.path.join(manual_changes_folder, file_name))
     print("\nThe file update procedure has been completed.")
 
+    # Calculate the number of files in the relevant folders
+    num_files = len(os.listdir("code_for_review"))
+    num_manual_review = len(os.listdir(manual_changes_folder))
+    num_updated = len(os.listdir("code_for_review")) - len(os.listdir(manual_changes_folder))
+
+    # Display the number of files, manual review files, and updated files in the GUI
+    stats_frame.pack(pady=10)
+
+    Label(stats_frame, text=f"Number of files: {num_files}").pack()
+    Label(stats_frame, text=f"Number of files that need manual review: {num_manual_review}").pack()
+    Label(stats_frame, text=f"Number of files that have been updated: {num_updated}").pack()
+
     print("\nNumber of files:", len(os.listdir("code_for_review")))
     print("Number of files that need manual review:", len(os.listdir(manual_changes_folder)))
     print("Number of files that have been updated:", len(os.listdir("code_for_review")) - len(os.listdir(manual_changes_folder)))
@@ -164,17 +201,50 @@ def show_gui():
     """Display the Crypto Agility Simulator GUI."""
     conn = sqlite3.connect("crypto_inventory.db")
     cursor = conn.cursor()
-    root = Tk()
-    root.title("Crypto Agility Simulator")
-    root.geometry("1000x600")
+
+    # Fetch all the results sorted by severity
+    cursor.execute("""
+        SELECT file_name, language, vulnerability, severity, recommended 
+        FROM Recommendations
+        ORDER BY 
+            CASE 
+                WHEN severity = 'High' THEN 1
+                WHEN severity = 'Medium' THEN 2
+                WHEN severity = 'Low' THEN 3
+                WHEN severity = 'Safe' THEN 4
+                WHEN severity = 'Safe*' THEN 5
+                ELSE 6
+            END
+    """)
+
+
+
     Label(root, text="Suggested Crypto Upgrades:").pack()
-    sheet = Sheet(root, headers=["File Name", "Language", "Vulnerability", "Recommended Upgrade"], auto_resize_columns=True)
+
+    # Create the sheet to display the data
+    sheet = Sheet(root, headers=["File Name", "Language", "Vulnerability", "Severity", "Recommended Upgrade"],
+                  auto_resize_columns=True)
     sheet.pack(expand=True, fill="both")
-    cursor.execute("SELECT file_name, language, vulnerability, recommended FROM Recommendations")
+
+    # Insert the rows into the sheet, sorted by severity
     for row in cursor.fetchall():
         sheet.insert_row(row)
+
+    # Calculate the number of files in the relevant folders
+    num_files = len(os.listdir("code_for_review"))
+    num_manual_review = 0
+    num_updated = 0
+
+    # Display the number of files, manual review files, and updated files in the GUI
+    stats_frame = Frame(root)
+    stats_frame.pack(pady=10)
+
+    Label(stats_frame, text=f"Number of files: {num_files}").pack()
+    Label(stats_frame, text=f"Number of files that need manual review: {num_manual_review}").pack()
+    Label(stats_frame, text=f"Number of files that have been updated: {num_updated}").pack()
+
     def refresh():
-        # delete all files in manual_changes folder and code_for_review folder
+        # Delete all files in manual_changes folder and code_for_review folder
         manual_changes_folder = "manual_changes"
         if os.path.exists(manual_changes_folder):
             for file_name in os.listdir(manual_changes_folder):
@@ -187,12 +257,39 @@ def show_gui():
 
         analyze_findings()
         sheet.reset(table=True, header=False)
-        cursor.execute("SELECT file_name, language, vulnerability, recommended FROM Recommendations")
-        for sheet_row in cursor.fetchall():
-            sheet.insert_row(sheet_row)
+        cursor.execute("""
+            SELECT file_name, language, vulnerability, severity, recommended 
+            FROM Recommendations
+            ORDER BY 
+                CASE 
+                    WHEN severity = 'High' THEN 1
+                    WHEN severity = 'Medium' THEN 2
+                    WHEN severity = 'Low' THEN 3
+                    WHEN severity = 'Safe' THEN 4
+                    WHEN severity = 'Safe*' THEN 5
+                    ELSE 6
+                END
+        """)
+
+        # Insert the updated rows into the sheet, sorted by severity
+        for row in cursor.fetchall():
+            sheet.insert_row(row)
+
+        # Update the file statistics
+        num_files = len(os.listdir("code_for_review"))
+        num_manual_review = 0
+        num_updated = 0
+
+        # Update the labels showing file statistics
+        for widget in stats_frame.winfo_children():
+            widget.destroy()
+
+        Label(stats_frame, text=f"Number of files: {num_files}").pack()
+        Label(stats_frame, text=f"Number of files that need manual review: {num_manual_review}").pack()
+        Label(stats_frame, text=f"Number of files that have been updated: {num_updated}").pack()
 
     def open_file():
-        file_path = "report_458.docx"  # Adjust the path if needed
+        file_path = "report_458.docx"
 
         if os.path.exists(file_path):
             os.startfile(file_path)  # Open the file
@@ -205,12 +302,13 @@ def show_gui():
     Button(button_frame, text="Rescan & Update", command=refresh).pack(side="left", padx=5)
     Button(button_frame, text="Fix Vulnerabilities", command=update_code).pack(side="left", padx=5)
     Button(button_frame, text="Export to CSV", command=export_to_csv).pack(side="left", padx=5)
-    #TODO Add a button to open the report.pdf file
     Button(button_frame, text="Help", command=open_file).pack(side="left", padx=5)
     Button(button_frame, text="Exit", command=root.quit).pack(side="left", padx=5)
+
     root.protocol("WM_DELETE_WINDOW", root.quit)
     root.mainloop()
     conn.close()
+
 
 
 def main():
