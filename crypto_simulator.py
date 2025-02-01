@@ -130,10 +130,10 @@ def update_code():
                     print(f"Updated {source_file}")
             except Exception as e:
                 print(f"Error updating {source_file}: {e}")
-                print(e.__traceback__)
+                #print(e.__traceback__)
 
         try:
-            result = subprocess.run(["python", source_file], capture_output=True, text=True, timeout=10)
+            result = subprocess.run(["python", source_file], capture_output=True, text=False, timeout=10)
             if result.returncode != 0:
                 print(f"Error detected in {source_file}, copying to manual_changes.")
                 shutil.copy(source_file, os.path.join(manual_changes_folder, file_name))
