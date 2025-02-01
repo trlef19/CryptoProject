@@ -26,7 +26,7 @@ def setup_database():
 vulnerability_patterns = {
     # Symmetric Encryption
     "DES (56-bit)": (re.compile(r'\bDES\b(?!ede)'), "High"),  # Matches DES but not DES ede
-    "3DES (168-bit)": (re.compile(r'\b(DESede|DES3)\b'), "High"),  # Java/C/Python 3DES
+    "3DES (168-bit)": (re.compile(r'\b(DESede|3DES|DES3)\b'), "High"),  # Java/C/Python 3DES
     "Blowfish (64-bit block)": (re.compile(r'\bBlowfish\b'), "Medium"),  # General Blowfish usage
     "AES-ECB": (re.compile(r'AES.*?ECB'), "High"),  # AES in ECB mode
     "AES-CBC (128-bit)": (re.compile(
