@@ -133,6 +133,7 @@ def update_code():
             print(f"Error running {source_file}: {e}")
             shutil.copy(source_file, os.path.join(manual_changes_folder, file_name))
 
+        print("\nThe file update procedure has been completed.")
     conn.close()
 
 
