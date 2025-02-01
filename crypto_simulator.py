@@ -129,11 +129,11 @@ def update_code():
         try:
             result = subprocess.run(["python", source_file], capture_output=True, text=True, timeout=10)
             if result.returncode != 0:
-                print(f"Error detected in {source_file}, moving to manual_changes.")
-                shutil.move(source_file, os.path.join(manual_changes_folder, file_name))
+                print(f"Error detected in {source_file}, copying to manual_changes.")
+                shutil.copy(source_file, os.path.join(manual_changes_folder, file_name))
         except Exception as e:
             print(f"Error running {source_file}: {e}")
-            shutil.move(source_file, os.path.join(manual_changes_folder, file_name))
+            shutil.copy(source_file, os.path.join(manual_changes_folder, file_name))
 
     conn.close()
 
