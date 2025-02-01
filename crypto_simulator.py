@@ -31,7 +31,7 @@ replacement_function_map = {
 
 regex_patterns = {
     "DES (56-bit)": re.compile(r'\bDES\b(?!ede)'),
-    "3DES (168-bit)": re.compile(r'\b(DESede|3DES)\b'),
+    "3DES (168-bit)": re.compile(r'\b(DESede|DES3)\b'),
     "Blowfish (64-bit block)": re.compile(r'\bBlowfish\b'),
     "AES-ECB": re.compile(r'AES\.new\([^)]*\s*,\s*AES\.MODE_ECB\)'),
     "RSA-512": re.compile(r'generate_rsa_keys\(512\)'),
