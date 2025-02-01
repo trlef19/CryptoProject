@@ -1,4 +1,5 @@
 import csv
+import traceback
 from tkinter import Tk, Button, Label, Frame
 from tksheet import Sheet
 import os
@@ -123,6 +124,7 @@ def update_code():
                     print(f"Updated {source_file}")
             except Exception as e:
                 print(f"Error updating {source_file}: {e}")
+                traceback.print_tb(e.__traceback__)
 
         try:
             result = subprocess.run(["python", source_file], capture_output=True, text=True, timeout=10)
