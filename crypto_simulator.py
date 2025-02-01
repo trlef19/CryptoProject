@@ -21,17 +21,20 @@ replacement_map = {
 }
 
 replacement_function_map = {
+    "DES (56-bit)": "AES.new(the_key, AES.MODE_CBC, iv)",
+    "3DES (168-bit)": "AES.new(the_key, AES.MODE_EAX)",
+    "Blowfish (64-bit block)": "AES.new(decryption_key, AES.MODE_CBC, iv)",
+    "AES-ECB": "AES.new(the_key, AES.MODE_GCM)",
     "RSA-512": "generate_rsa_keys(2048)",
     "RSA-1024": "generate_rsa_keys(3072)",
-    "AES-ECB": "AES.new(the_key, AES.MODE_GCM)",
     "MD5": "hashlib.sha256",
     "SHA-1": "hashlib.sha512"
 }
 
 regex_patterns = {
-    "DES (56-bit)": re.compile(r'\bDES\b(?!ede)'),
+    "DES (56-bit)": re.compile(r"DES\.new\(\s*([\w\[\]\"']+)\s*,\s*DES\.MODE_CBC\s*\)"),
     "3DES (168-bit)": re.compile(r'\b(DESede|DES3)\b'),
-    "Blowfish (64-bit block)": re.compile(r'\bBlowfish\b'),
+    "Blowfish (64-bit block)": re.compile(r"Blowfish\.new\(\s*([\w\[\]\"']+)\s*,\s*Blowfish\.MODE_CBC\s*\)"),
     "AES-ECB": re.compile(r'AES\.new\([^)]*\s*,\s*AES\.MODE_ECB\)'),
     "RSA-512": re.compile(r'generate_rsa_keys\(512\)'),
     "RSA-1024": re.compile(r'generate_rsa_keys\(1024\)'),
@@ -90,9 +93,14 @@ def analyze_findings():
     conn.commit()
     conn.close()
 
-
+"""Automatically replace insecure cryptographic methods in source code files."""
 def update_code():
-    """Automatically replace insecure cryptographic methods in source code files."""
+    #delete all files in manual_changes folder
+    manual_changes_folder = "manual_changes"
+    if os.path.exists(manual_changes_folder):
+        for file_name in os.listdir(manual_changes_folder):
+            os.remove(os.path.join(manual_changes_folder, file_name))
+
     move_files_to_new_folder()
     conn = sqlite3.connect("crypto_inventory.db")
     cursor = conn.cursor()
