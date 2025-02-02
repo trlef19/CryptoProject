@@ -49,10 +49,6 @@ regex_patterns = {
     "SHA-1": re.compile(r'hashlib\s*.sha1'),
 }
 
-import os
-import shutil
-
-
 def move_files_to_new_folder():
     """Backup all files in the vulnerable_code folder to a new folder."""
     source_folder = "vulnerable_code"
