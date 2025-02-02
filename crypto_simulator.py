@@ -255,16 +255,23 @@ def show_gui():
     Label(statistics_frame, text=f"Number of files that have been updated: {num_updated}").pack()
 
     def refresh():
-        # Delete all files in manual_changes folder and code_for_review folder.
+        # Delete all files/directories in manual_changes folder.
         manual_changes_folder = "manual_changes"
         if os.path.exists(manual_changes_folder):
-            for file_name in os.listdir(manual_changes_folder):
-                os.remove(os.path.join(manual_changes_folder, file_name))
+            for item in os.listdir(manual_changes_folder):
+                item_path = os.path.join(manual_changes_folder, item)
+                if os.path.isfile(item_path):
+                    os.remove(item_path)
+                elif os.path.isdir(item_path):
+                    shutil.rmtree(item_path)
 
-        code_for_review_folder = "code_for_review"
-        for file_name in os.listdir(code_for_review_folder):
-            source_file = os.path.join(code_for_review_folder, file_name)
-            shutil.copy2(source_file, os.path.join("vulnerable_code", file_name))
+        # Delete all files in code_for_review folder.
+        for item in os.listdir("code_for_review"):
+            item_path = os.path.join("code_for_review", item)
+            if os.path.isfile(item_path):
+                os.remove(item_path)
+            elif os.path.isdir(item_path):
+                shutil.rmtree(item_path)
 
         analyze_findings()
         sheet.reset(table=True, header=False)
@@ -282,22 +289,23 @@ def show_gui():
                 END
         """)
 
-        # Insert the updated rows into the sheet, sorted by severity
+        # Insert the updated rows into the sheet, sorted by severity.
         for current_row in cursor.fetchall():
             sheet.insert_row(current_row)
 
-        # Update the file statistics
-        files_number = len(os.listdir("code_for_review"))
-        manual_review_files = 0
+        # Update the file statistics.
+        files_number = len(os.listdir("vulnerable_code"))
+        manual_review_files = len(os.listdir("manual_changes"))
         updated_files = 0
 
-        # Update the labels showing file statistics
+        # Update the labels showing file statistics.
         for widget in statistics_frame.winfo_children():
             widget.destroy()
 
         Label(statistics_frame, text=f"Number of files: {files_number}").pack()
         Label(statistics_frame, text=f"Number of files that need manual review: {manual_review_files}").pack()
         Label(statistics_frame, text=f"Number of files that have been updated: {updated_files}").pack()
+        print("Rescan and update completed.")
 
     def open_file():
         file_path = "Guide.txt"
