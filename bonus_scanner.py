@@ -46,8 +46,7 @@ def scan_directory(directory):
 
 
 def main():
-    #directory = input("Δώσε τη διαδρομή του φακέλου που θέλεις να σαρώσεις: ")
-    directory = "bonus_vulnerable_code"
+    directory = "vulnerable_code"
     report = scan_directory(directory)
 
     if report:
