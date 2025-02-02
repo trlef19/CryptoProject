@@ -1,6 +1,6 @@
 from Cryptodome.Cipher import Blowfish
 from Cryptodome.Random import get_random_bytes
-from Cryptodome.Cipher import DES3, AES
+from Cryptodome.Cipher import AES
 import base64
 
 

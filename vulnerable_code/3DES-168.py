@@ -31,7 +31,7 @@ def decrypt(encrypted_data, decryption_key):
 
 
 # Παράδειγμα χρήσης
-print("Παράδειγμα χρήσης AES-256-168")
+print("Παράδειγμα χρήσης 3DES-168")
 key = generate_key()
 print(f"Key: {key.hex()}")
 plaintext = "Αυτό είναι ένα μυστικό μήνυμα"
