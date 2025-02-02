@@ -289,7 +289,7 @@ def show_gui():
         Label(statistics_frame, text=f"Number of files that have been updated: {updated_files}").pack()
 
     def open_file():
-        file_path = "report_458.docx"
+        file_path = "Guide.md"
 
         if os.path.exists(file_path):
             os.startfile(file_path)  # Open the file
