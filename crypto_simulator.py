@@ -49,22 +49,37 @@ regex_patterns = {
     "SHA-1": re.compile(r'hashlib\s*.sha1'),
 }
 
+import os
+import shutil
+
 
 def move_files_to_new_folder():
     """Backup all files in the vulnerable_code folder to a new folder."""
     source_folder = "vulnerable_code"
     code_for_review_folder = "code_for_review"
     os.makedirs(code_for_review_folder, exist_ok=True)
-    for file_name in os.listdir(source_folder):
-        source_file = os.path.join(source_folder, file_name)
-        code_for_review_file = os.path.join(code_for_review_folder, file_name)
 
-        # Ensure unique backup file name
-        if os.path.exists(code_for_review_file):
-            base, ext = os.path.splitext(code_for_review_file)
-            code_for_review_file = f"{base}{ext}"
+    # Function to copy files and directories recursively
+    def copy_tree(src, dst):
+        if os.path.isdir(src):
+            # Create directory in the destination if it doesn't exist
+            if not os.path.exists(dst):
+                os.makedirs(dst)
+            # Recursively copy contents of the directory
+            for item in os.listdir(src):
+                s = os.path.join(src, item)
+                d = os.path.join(dst, item)
+                copy_tree(s, d)  # Recursive call for subdirectories
+        else:
+            try:
+                shutil.copy2(src, dst)  # Copy the file
+            except PermissionError:
+                print(f"Permission denied for {src}. Skipping this file.")
+            except Exception as e:
+                print(f"Error copying {src}: {e}")
 
-        shutil.copy2(source_file, code_for_review_file)
+    # Start copying the contents of the source folder to the destination folder
+    copy_tree(source_folder, code_for_review_folder)
     print("All files backed up.")
 
 
