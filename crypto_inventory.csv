@@ -1,0 +1,25 @@
+File Name,Language,Vulnerability,Severity
+3DES-168.py,py,3DES (168-bit),High
+AES-CBC-128.py,py,AES-CBC (128-bit),Safe*
+AES-CBC-192.py,py,AES-CBC (192-bit),Safe*
+AES-CBC-256.py,py,AES-CBC (256-bit),Safe
+AES-ECB.py,py,AES-ECB,High
+Blowfish.py,py,Blowfish (64-bit block),Medium
+Blowfish.py,py,Blowfish (key < 128 bits),Medium
+DES-56.py,py,DES (56-bit),High
+MD5.py,py,MD5,High
+RSA-1024.py,py,RSA-1024,Low
+RSA-2048.py,py,RSA-2048,Safe*
+RSA-3072.py,py,RSA-3072,Safe*
+RSA-4096.py,py,RSA-4096,Safe*
+RSA-512.py,py,RSA-512,High
+SHA-1.py,py,SHA-1,High
+SHA-256.py,py,SHA-256,Safe*
+blowfish.py,py,Blowfish (64-bit block),Medium
+blowfish.py,py,Blowfish-ECB (Python),High
+blowfish.py,py,Blowfish (key < 128 bits),Medium
+dh.py,py,RSA-1024,Low
+dh.py,py,DH 1024-bit modulus,High
+whirpool.java,java,Whirlpool,Medium
+rc4.py,py,RC4,High
+sha224.py,py,SHA-224,High
