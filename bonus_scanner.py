@@ -8,6 +8,7 @@ VULNERABILITIES = {
     "DH 1024-bit modulus": r"dh\.generate_parameters\(generator=\d+,\s*key_size=1024\)",
     "SHA-224": r"sha224\(",
     "CBC mode with static IV": r"AES\.new\([^,]+,\s*AES\.MODE_CBC,\s*b?[\"'][^\"']{16}[\"']\)",
+    "Whirlpool": r"WhirlpoolDigest\s*\(\s*.*\)\s*;"
 }
 
 
@@ -35,12 +36,11 @@ def scan_directory(directory):
 
     for root, _, files in os.walk(directory):
         for file in files:
-            if file.endswith(".py"):  # Ελέγχουμε μόνο Python αρχεία
-                file_path = os.path.join(root, file)
-                vulnerabilities = scan_file(file_path)
+            file_path = os.path.join(root, file)
+            vulnerabilities = scan_file(file_path)
 
-                if vulnerabilities:
-                    report[file_path] = vulnerabilities
+            if vulnerabilities:
+                report[file_path] = vulnerabilities
 
     return report
 
