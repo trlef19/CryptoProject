@@ -69,7 +69,7 @@ def move_files_to_new_folder():
 
 
 def setup_database():
-    """Create the Recommendations table with an extra severity column if it does not exist."""
+    """Create a table with an extra severity column if it does not exist."""
     conn = sqlite3.connect("crypto_inventory.db")
     cursor = conn.cursor()
 
@@ -77,7 +77,7 @@ def setup_database():
     cursor.execute("PRAGMA table_info(Recommendations)")
     columns = [column[1] for column in cursor.fetchall()]
     if "severity" not in columns:
-        # Drop the existing Recommendations table if it doesn't have the severity column
+        # Drop existing table if it doesn't have the severity column.
         cursor.execute("DROP TABLE IF EXISTS Recommendations")
 
         # Recreate the Recommendations table with the severity column
@@ -97,14 +97,14 @@ def setup_database():
 
 
 def analyze_findings():
-    """Analyze findings from the Findings table and suggest replacements, including severity."""
+    """Analyze from Findings table and suggest replacements, including severity."""
     conn = sqlite3.connect("crypto_inventory.db")
     cursor = conn.cursor()
 
     # Clear previous results in the Recommendations table.
     cursor.execute("DELETE FROM Recommendations")
 
-    # Retrieve file_name, language, vulnerability, and severity from Findings.
+    # Get the file_name, language, vulnerability and severity from Findings.
     cursor.execute("SELECT file_name, language, vulnerability, severity FROM Findings")
     for file_name, language, vulnerability, severity in cursor.fetchall():
         # Get the replacement from the map
@@ -166,12 +166,12 @@ def update_code():
             shutil.copy(source_file, os.path.join(manual_changes_folder, file_name))
     print("\nThe file update procedure has been completed.")
 
-    # Calculate the number of files in the relevant folders
+    # Calculate the amount files in the relevant folders
     num_files = len(os.listdir("code_for_review"))
     num_manual_review = len(os.listdir(manual_changes_folder))
     num_updated = len(os.listdir("code_for_review")) - len(os.listdir(manual_changes_folder))
 
-    # Display the number of files, manual review files, and updated files in the GUI
+    # Display the amount files, manual review files, and updated files in the GUI.
     stats_frame.pack(pady=10)
 
     Label(stats_frame, text=f"Number of files: {num_files}").pack()
@@ -230,21 +230,21 @@ def show_gui():
     for row in cursor.fetchall():
         sheet.insert_row(row)
 
-    # Calculate the number of files in the relevant folders
+    # Calculate the amount files in the relevant folders
     num_files = len(os.listdir("code_for_review"))
     num_manual_review = 0
     num_updated = 0
 
-    # Display the number of files, manual review files, and updated files in the GUI
-    stats_frame = Frame(root)
-    stats_frame.pack(pady=10)
+    # Display the amount files, manual review files, and updated files in the GUI.
+    statistics_frame = Frame(root)
+    statistics_frame.pack(pady=10)
 
-    Label(stats_frame, text=f"Number of files: {num_files}").pack()
-    Label(stats_frame, text=f"Number of files that need manual review: {num_manual_review}").pack()
-    Label(stats_frame, text=f"Number of files that have been updated: {num_updated}").pack()
+    Label(statistics_frame, text=f"Number of files: {num_files}").pack()
+    Label(statistics_frame, text=f"Number of files that need manual review: {num_manual_review}").pack()
+    Label(statistics_frame, text=f"Number of files that have been updated: {num_updated}").pack()
 
     def refresh():
-        # Delete all files in manual_changes folder and code_for_review folder
+        # Delete all files in manual_changes folder and code_for_review folder.
         manual_changes_folder = "manual_changes"
         if os.path.exists(manual_changes_folder):
             for file_name in os.listdir(manual_changes_folder):
@@ -272,21 +272,21 @@ def show_gui():
         """)
 
         # Insert the updated rows into the sheet, sorted by severity
-        for row in cursor.fetchall():
-            sheet.insert_row(row)
+        for current_row in cursor.fetchall():
+            sheet.insert_row(current_row)
 
         # Update the file statistics
-        num_files = len(os.listdir("code_for_review"))
-        num_manual_review = 0
-        num_updated = 0
+        files_number = len(os.listdir("code_for_review"))
+        manual_review_files = 0
+        updated_files = 0
 
         # Update the labels showing file statistics
-        for widget in stats_frame.winfo_children():
+        for widget in statistics_frame.winfo_children():
             widget.destroy()
 
-        Label(stats_frame, text=f"Number of files: {num_files}").pack()
-        Label(stats_frame, text=f"Number of files that need manual review: {num_manual_review}").pack()
-        Label(stats_frame, text=f"Number of files that have been updated: {num_updated}").pack()
+        Label(statistics_frame, text=f"Number of files: {files_number}").pack()
+        Label(statistics_frame, text=f"Number of files that need manual review: {manual_review_files}").pack()
+        Label(statistics_frame, text=f"Number of files that have been updated: {updated_files}").pack()
 
     def open_file():
         file_path = "report_458.docx"
